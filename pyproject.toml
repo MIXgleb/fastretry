@@ -104,6 +104,8 @@ ignore = [
     "magic-value-comparison",
     "unused-async",
     "private-member-access",
+    "suspicious-subprocess-import",
+    "subprocess-without-shell-equals-true",
 ]
 "docs/source/conf.py" = [
     "implicit-namespace-package",
@@ -114,6 +116,12 @@ ignore = [
     "print",
     "unused-async",
     "undocumented-public-function",
+]
+"scripts/**.py" = [
+    "implicit-namespace-package",
+    "print",
+    "suspicious-subprocess-import",
+    "subprocess-without-shell-equals-true",
 ]
 
 

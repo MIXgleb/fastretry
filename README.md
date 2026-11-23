@@ -423,22 +423,24 @@ uv tool install rust-just
 All development tasks are available via `just`. Run `just` without arguments to see the full list.
 
 ```bash
-just ci             # run all checks (used by CI)
-just check          # run all linters and type checks
-just format         # format code with ruff
-just format-check   # format code without modifying with ruff
-just ruff           # lint with ruff
-just mypy           # type check with mypy
-just pyrefly        # type check with pyrefly
-just test           # run tests with coverage
-just test-fast      # run tests without coverage (fast)
-just benchmark      # run the micro-benchmarks
-just docs           # build documentation locally
-just docs-no-warn   # build documentation locally without failing on warnings
-just build          # build wheel and sdist
-just sync           # sync dependencies
-just update         # update dependencies
-just clean          # clean build artifacts and caches
+just ci               # run all checks (used by CI)
+just check            # run all linters and type checks
+just format           # format code with ruff
+just format-check     # format code without modifying with ruff
+just encodings        # normalize file encodings (UTF-8 without BOM, LF)
+just encodings-check  # check file encodings without modifying
+just ruff             # lint with ruff
+just mypy             # type check with mypy
+just pyrefly          # type check with pyrefly
+just test             # run tests with coverage
+just test-fast        # run tests without coverage (fast)
+just benchmark        # run the micro-benchmarks
+just docs             # build documentation locally
+just docs-no-warn     # build documentation locally without failing on warnings
+just build            # build wheel and sdist
+just sync             # sync dependencies
+just update           # update dependencies
+just clean            # clean build artifacts and caches
 ```
 
 ### Pre-commit hooks

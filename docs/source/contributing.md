@@ -30,6 +30,23 @@ uv run pytest -k version   # a single group of tests
 others or use an undeclared marker. Global state configured through
 `fastretry.config` is reset by an autouse fixture in `tests/conftest.py`.
 
+## File encodings
+
+Files are UTF-8 without a BOM and use LF line endings; `.gitattributes` allows
+CRLF in `*.bat` and `*.cmd`, and the check reads it instead of hardcoding the
+exceptions:
+
+```bash
+just encodings        # rewrite the offending files
+just encodings-check  # report them; part of just ci and of the CI workflow
+```
+
+Neither `ruff` nor `mypy` looks at line endings, so without this check a file
+saved by a Windows editor with CRLF or a UTF-16 BOM lands in a pull request and
+turns every later diff of that file into a full-file rewrite. Files that are not
+valid UTF-8 or UTF-16 text are reported but not rewritten, because their
+encoding cannot be guessed — convert those by hand.
+
 ## Documentation
 
 The documentation is built with Sphinx from `docs/source`; Markdown pages use

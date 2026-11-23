@@ -7,8 +7,8 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 default:
     @just --list
 
-# Run all linters and type checks
-check: format ruff mypy pyrefly
+# Run linters, type checks, encodings.
+check: format ruff mypy pyrefly encodings
     @echo "All checks passed"
 
 # Run all CI checks: format, lint, typecheck, test, docs.
@@ -22,6 +22,14 @@ format:
 # Check formatting without modifying files with ruff.
 format-check:
     uv run ruff format --check
+
+# Normalize file encodings: UTF-8 without BOM, LF unless .gitattributes asks CRLF.
+encodings:
+    uv run python scripts/check_encodings.py
+
+# Check file encodings without modifying files: UTF-8 without BOM, LF unless .gitattributes asks CRLF.
+encodings-check:
+    uv run python scripts/check_encodings.py --check
 
 # Check lint without modifying files with ruff.
 ruff:
