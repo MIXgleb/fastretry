@@ -50,7 +50,7 @@ class SyncRetrying[**P, R](
     wrapper_kind = "sync"
 
     @override
-    def _wrap(
+    def wraps(
         self,
         func: Callable[P, R],
     ) -> Callable[P, R | UnsetType]:

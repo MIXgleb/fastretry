@@ -401,36 +401,13 @@ class BaseRetrying[
         """
         return copy.copy(self)
 
-    @final
+    @abstractmethod
     def wraps(
         self,
         func: Wrapped,
     ) -> Wrapper:
         """
         Wrap a function with retry logic.
-
-        Parameters
-        ----------
-        func : Callable[..., Any]
-            Function to wrap
-
-        Returns
-        -------
-        Callable[..., Any | UnsetType]
-            Wrapped function with the same signature
-
-        """
-        return self._wrap(func)
-
-    @abstractmethod
-    def _wrap(
-        self,
-        func: Wrapped,
-    ) -> Wrapper:
-        """
-        Implement the wrapping logic for a concrete retry strategy.
-
-        Called by :meth:`wraps` after shared pre-checks.
 
         Parameters
         ----------

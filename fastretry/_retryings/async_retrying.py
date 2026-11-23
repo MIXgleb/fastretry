@@ -60,7 +60,7 @@ class AsyncRetrying[**P, R](
     wrapper_kind = "async"
 
     @override
-    def _wrap(
+    def wraps(
         self,
         func: Callable[P, R] | Callable[P, Coro[R]],
     ) -> Callable[P, WrappedCoro[R]]:
