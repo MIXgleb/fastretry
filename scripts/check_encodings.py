@@ -23,8 +23,12 @@ import codecs
 import os
 import subprocess
 import sys
-from pathlib import Path
-from typing import Final
+from pathlib import (
+    Path,
+)
+from typing import (
+    Final,
+)
 
 _GIT: Final[str] = "git"
 """Git executable, looked up on ``PATH``."""

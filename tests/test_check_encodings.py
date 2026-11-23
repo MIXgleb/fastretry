@@ -6,8 +6,12 @@ import importlib.util
 import os
 import subprocess
 import sys
-from pathlib import Path
-from types import ModuleType
+from pathlib import (
+    Path,
+)
+from types import (
+    ModuleType,
+)
 
 import pytest
 from pytest_mock import (
