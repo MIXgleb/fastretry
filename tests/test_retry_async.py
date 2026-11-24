@@ -144,7 +144,7 @@ async def test_sync_callback() -> None:
     async def fn() -> Literal[1]:
         return 1
 
-    _ = await fn()
+    await fn()
     cb.assert_called_once()
 
 
@@ -155,7 +155,7 @@ async def test_async_callback() -> None:
     async def fn() -> Literal[1]:
         return 1
 
-    _ = await fn()
+    await fn()
     cb.assert_awaited_once()
 
 
@@ -185,7 +185,7 @@ async def test_context_isolation_between_tasks() -> None:
             with pytest.RaisesGroup(*([ValueError] * attempts_expected)):
                 await fn()
 
-    _ = await asyncio.gather(task(3), task(5))
+    await asyncio.gather(task(3), task(5))
 
 
 async def test_retry_async_sync_function() -> None:

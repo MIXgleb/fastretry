@@ -216,7 +216,7 @@ def test_on_success_called() -> None:
     def fn() -> Literal[1]:
         return 1
 
-    _ = fn()
+    fn()
     cb.assert_called_once()
 
 
@@ -256,7 +256,7 @@ def test_async_callback_in_sync() -> None:
     def fn() -> Literal[1]:
         return 1
 
-    _ = fn()
+    fn()
     assert results == [1]
 
 
@@ -335,7 +335,7 @@ def test_async_callback_in_running_loop() -> None:
         def fn() -> Literal[1]:
             return 1
 
-        _ = fn()
+        fn()
         assert results == [1]
 
     asyncio.run(main())
@@ -354,7 +354,7 @@ def test_async_callback_in_running_loop_keeps_contextvars() -> None:
 
     async def main() -> None:
         cv.set("request-42")
-        _ = fn()
+        fn()
 
     asyncio.run(main())
 
@@ -373,7 +373,7 @@ def test_shared_loop_when_running_uses_loop_thread() -> None:
         return 1
 
     async def main() -> None:
-        _ = fn()
+        fn()
 
     asyncio.run(main())
 
@@ -391,7 +391,7 @@ def test_shared_loop_when_running_skips_without_loop() -> None:
     def fn() -> Literal[1]:
         return 1
 
-    _ = fn()
+    fn()
 
     assert seen == [threading.current_thread().name]
 
@@ -407,7 +407,7 @@ def test_shared_loop_always_uses_loop_thread_without_loop() -> None:
     def fn() -> Literal[1]:
         return 1
 
-    _ = fn()
+    fn()
 
     assert seen == ["fastretry-callback-loop"]
 
@@ -422,7 +422,7 @@ def test_shared_loop_reentrant_callback_does_not_deadlock() -> None:
 
     async def outer_cb(_: RetryStats) -> None:
         outer.append(1)
-        _ = inner_fn()
+        inner_fn()
 
     @retry(attempts=1, delay=0, callbacks={"on_success": inner_cb})
     def inner_fn() -> Literal[1]:
@@ -432,7 +432,7 @@ def test_shared_loop_reentrant_callback_does_not_deadlock() -> None:
     def outer_fn() -> Literal[1]:
         return 1
 
-    _ = outer_fn()
+    outer_fn()
 
     assert outer == [1]
     assert inner == [1]
@@ -460,7 +460,7 @@ def test_shared_loop_keeps_working_after_base_exception() -> None:
     def ok_fn() -> Literal[1]:
         return 1
 
-    _ = ok_fn()
+    ok_fn()
 
     assert done == [1]
 

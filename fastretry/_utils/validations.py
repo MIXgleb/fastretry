@@ -420,7 +420,7 @@ class OptionsValidator:
             return delay
 
         if callable(delay):
-            return delay  # pyright: ignore[reportReturnType]
+            return delay
 
         msg = (
             "delay must be a number of seconds, an ExponentialDelay or a callable, "
@@ -510,7 +510,7 @@ class OptionsValidator:
 
         """
         for name, value in values.items():
-            candidates: tuple[object, ...] = value if isinstance(value, tuple) else (value,)  # pyright: ignore[reportUnknownVariableType]
+            candidates = value if isinstance(value, tuple) else (value,)
 
             for candidate in candidates:
                 if isinstance(candidate, type) and issubclass(candidate, BaseException):

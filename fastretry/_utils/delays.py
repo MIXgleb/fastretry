@@ -4,6 +4,7 @@ import math
 import random
 from typing import (
     TYPE_CHECKING,
+    Literal,
     NamedTuple,
     assert_never,
 )
@@ -14,7 +15,6 @@ if TYPE_CHECKING:
     )
     from typing import (
         Final,
-        Literal,
     )
 
 

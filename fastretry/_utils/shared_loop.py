@@ -30,12 +30,12 @@ import os
 import threading
 from typing import (
     TYPE_CHECKING,
+    Literal,
 )
 
 if TYPE_CHECKING:
     from typing import (
         Final,
-        Literal,
     )
 
     from fastretry._compat.aliases import (
@@ -163,7 +163,7 @@ class SharedLoop:
             return
 
         if loop.is_running():
-            _ = loop.call_soon_threadsafe(loop.stop)
+            loop.call_soon_threadsafe(loop.stop)
 
         thread.join(timeout=_SHUTDOWN_TIMEOUT)
 
@@ -194,7 +194,7 @@ class SharedLoop:
         """
         while True:
             try:
-                _ = future.result(timeout=_WAIT_SLICE)
+                future.result(timeout=_WAIT_SLICE)
             except concurrent.futures.TimeoutError:
                 if self._is_healthy(loop):
                     continue
@@ -257,7 +257,7 @@ class SharedLoop:
             daemon=True,
         )
         thread.start()
-        _ = ready.wait(timeout=_START_TIMEOUT)
+        ready.wait(timeout=_START_TIMEOUT)
 
         self._loop = loop
         self._thread = thread
@@ -329,7 +329,7 @@ class SharedLoop:
 
         """
         asyncio.set_event_loop(loop)
-        _ = loop.call_soon(ready.set)
+        loop.call_soon(ready.set)
 
         try:
             loop.run_forever()
@@ -369,5 +369,5 @@ class SharedLoop:
 shared_loop: "Final[SharedLoop]" = SharedLoop()
 """Process-wide shared loop used when ``async_callback_mode`` asks for it."""
 
-_ = atexit.register(shared_loop.shutdown)
+atexit.register(shared_loop.shutdown)
 """Stop the loop thread on interpreter exit, so it is not left running."""

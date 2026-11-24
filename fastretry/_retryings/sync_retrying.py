@@ -130,7 +130,7 @@ class SyncRetrying[**P, R](
             return
 
         try:
-            _ = asyncio.get_running_loop()
+            asyncio.get_running_loop()
             loop_is_running = True
         except RuntimeError:
             loop_is_running = False

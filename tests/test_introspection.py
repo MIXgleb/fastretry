@@ -120,7 +120,7 @@ def test_run_id_inside_and_after() -> None:
         captured.append(get_current_run_id())
         return 1
 
-    _ = fn()
+    fn()
     assert len(captured) == 1
     assert captured[0] is not None
     assert get_stats_by_run_id(captured[0]) is None

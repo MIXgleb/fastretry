@@ -91,7 +91,7 @@ def test_run_callback_keeps_loop_alive_after_base_exception(loop: SharedLoop) ->
 
 
 def test_run_callback_waits_for_slow_callback(loop: SharedLoop, mocker: MockerFixture) -> None:
-    _ = mocker.patch.object(shared_loop_module, "_WAIT_SLICE", 0.01)
+    mocker.patch.object(shared_loop_module, "_WAIT_SLICE", 0.01)
     done: list[int] = []
 
     async def slow() -> None:
@@ -104,7 +104,7 @@ def test_run_callback_waits_for_slow_callback(loop: SharedLoop, mocker: MockerFi
 
 
 def test_wait_raises_when_loop_is_unhealthy(loop: SharedLoop, mocker: MockerFixture) -> None:
-    _ = mocker.patch.object(shared_loop_module, "_WAIT_SLICE", 0.01)
+    mocker.patch.object(shared_loop_module, "_WAIT_SLICE", 0.01)
     future: concurrent.futures.Future[None] = concurrent.futures.Future()
     idle_loop = asyncio.new_event_loop()
     coro = asyncio.sleep(0)
@@ -136,7 +136,7 @@ def test_ensure_loop_starts_new_loop_after_fork(loop: SharedLoop) -> None:
 
 def test_ensure_loop_rechecks_inside_lock(loop: SharedLoop, mocker: MockerFixture) -> None:
     created = loop._ensure_loop()
-    _ = mocker.patch.object(SharedLoop, "_is_healthy", side_effect=[False, True])
+    mocker.patch.object(SharedLoop, "_is_healthy", side_effect=[False, True])
 
     reused = loop._ensure_loop()
 
@@ -147,7 +147,7 @@ def test_ensure_loop_starts_new_loop_when_still_unhealthy(
     loop: SharedLoop,
     mocker: MockerFixture,
 ) -> None:
-    _ = mocker.patch.object(SharedLoop, "_is_healthy", return_value=False)
+    mocker.patch.object(SharedLoop, "_is_healthy", return_value=False)
 
     created = loop._ensure_loop()
 
@@ -179,14 +179,14 @@ def test_is_healthy_requires_alive_thread(loop: SharedLoop) -> None:
 
 def test_is_healthy_requires_running_loop(loop: SharedLoop, mocker: MockerFixture) -> None:
     asyncio_loop = loop._ensure_loop()
-    _ = mocker.patch.object(asyncio_loop, "is_running", return_value=False)
+    mocker.patch.object(asyncio_loop, "is_running", return_value=False)
 
     assert loop._is_healthy(asyncio_loop) is False
 
 
 def test_is_healthy_requires_same_process(loop: SharedLoop, mocker: MockerFixture) -> None:
     asyncio_loop = loop._ensure_loop()
-    _ = mocker.patch.object(shared_loop_module.os, "getpid", return_value=-1)
+    mocker.patch.object(shared_loop_module.os, "getpid", return_value=-1)
 
     assert loop._is_healthy(asyncio_loop) is False
 

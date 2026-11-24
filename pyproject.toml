@@ -133,8 +133,7 @@ convention = "numpy"
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["fastretry", "benchmarks"]
-exclude = ["tests/"]
+files = ["fastretry", "benchmarks", "scripts", "docs"]
 
 warn_unreachable = true
 warn_no_return = true
@@ -171,7 +170,7 @@ python-version = "3.13"
 
 
 [tool.ty.src]
-include = ["fastretry", "benchmarks"]
+exclude = ["tests/"]
 
 
 [tool.ty.rules]
@@ -182,7 +181,6 @@ all = "error"
 [tool.pyrefly]
 python-version = "3.13"
 preset = "strict"
-project-includes = ["fastretry", "benchmarks"]
 project-excludes = ["tests/"]
 
 # Pytest: http://doc.pytest.org/en/latest/customize.html

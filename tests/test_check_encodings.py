@@ -94,7 +94,7 @@ def checker_fixture() -> ModuleType:
 @pytest.fixture(name="git")
 def git_fixture(checker: ModuleType, mocker: MockerFixture) -> FakeGit:
     fake = FakeGit()
-    _ = mocker.patch.object(checker.subprocess, "run", side_effect=fake.run)
+    mocker.patch.object(checker.subprocess, "run", side_effect=fake.run)
     return fake
 
 
@@ -106,7 +106,7 @@ def repo_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def _write(repo: Path, name: str, data: bytes) -> None:
     """Write raw bytes to a file of the fixture repository."""
-    _ = (repo / name).write_bytes(data)
+    (repo / name).write_bytes(data)
 
 
 def _check(checker: ModuleType, *, check_only: bool) -> tuple[int, int]:
@@ -231,7 +231,7 @@ def test_unreadable_file_is_reported(
 ) -> None:
     _write(repo, "ok.py", _CLEAN)
     git.files = ["ok.py"]
-    _ = mocker.patch.object(Path, "read_bytes", side_effect=OSError("denied"))
+    mocker.patch.object(Path, "read_bytes", side_effect=OSError("denied"))
 
     assert _check(checker, check_only=True) == (1, 0)
     assert "ok.py: cannot be read: denied" in capsys.readouterr().err
@@ -246,7 +246,7 @@ def test_unwritable_file_is_reported(
 ) -> None:
     _write(repo, "crlf.py", b"a = 1\r\n")
     git.files = ["crlf.py"]
-    _ = mocker.patch.object(Path, "write_bytes", side_effect=OSError("denied"))
+    mocker.patch.object(Path, "write_bytes", side_effect=OSError("denied"))
 
     assert _check(checker, check_only=False) == (1, 0)
     assert "crlf.py: cannot be written: denied" in capsys.readouterr().err
@@ -261,7 +261,7 @@ def test_missing_git_exits_with_error(
     git.error = FileNotFoundError("git")
 
     with pytest.raises(SystemExit) as excinfo:
-        _ = checker.EncodingChecker(args=argparse.Namespace(check=True))
+        checker.EncodingChecker(args=argparse.Namespace(check=True))
 
     assert excinfo.value.code == 2
     assert "cannot inspect the tracked files" in capsys.readouterr().err
@@ -276,7 +276,7 @@ def test_failing_git_exits_with_error(
     git.error = subprocess.CalledProcessError(returncode=1, cmd="git")
 
     with pytest.raises(SystemExit) as excinfo:
-        _ = checker.EncodingChecker(args=argparse.Namespace(check=True))
+        checker.EncodingChecker(args=argparse.Namespace(check=True))
 
     assert excinfo.value.code == 2
     assert "cannot inspect the tracked files" in capsys.readouterr().err

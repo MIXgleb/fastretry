@@ -37,7 +37,7 @@ def test_version_matches_installed_metadata() -> None:
 
 
 def test_version_falls_back_when_metadata_is_missing(mocker: MockerFixture) -> None:
-    _ = mocker.patch.object(
+    mocker.patch.object(
         target=importlib.metadata,
         attribute="version",
         side_effect=importlib.metadata.PackageNotFoundError("fastretry"),
@@ -48,7 +48,7 @@ def test_version_falls_back_when_metadata_is_missing(mocker: MockerFixture) -> N
 
 def test_version_is_resolved_once(mocker: MockerFixture) -> None:
     expected = fastretry.__version__
-    _ = mocker.patch.object(
+    mocker.patch.object(
         target=importlib.metadata,
         attribute="version",
         side_effect=AssertionError("version is resolved again"),
@@ -65,7 +65,7 @@ def test_missing_attribute_raises() -> None:
 def test_import_does_not_resolve_version(mocker: MockerFixture) -> None:
     spy = mocker.patch.object(importlib.metadata, "version")
 
-    _ = importlib.reload(fastretry)
+    importlib.reload(fastretry)
 
     spy.assert_not_called()
 

@@ -202,10 +202,9 @@ def test_noop(stats_factory: _STATS_FACTORY_TYPE) -> None:
     noop_callback(stats)
 
 
-def test_callbacks_all_keys_readonly() -> None:
-    assert RetryCallbacks.__readonly_keys__ == frozenset({
-        "on_success",
-        "on_retry",
+def test_callbacks_all_keys() -> None:
+    assert RetryCallbacks.__optional_keys__ == frozenset({
         "on_failure",
+        "on_retry",
+        "on_success",
     })
-    assert RetryCallbacks.__mutable_keys__ == frozenset()

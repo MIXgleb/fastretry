@@ -136,7 +136,7 @@ def test_incorrect_jitter() -> None:
     calc = DelayCalculator(delay=5, jitter="incorrect")
 
     with pytest.raises(AssertionError):
-        _ = calc.compute(retry_index=1)
+        calc.compute(retry_index=1)
 
 
 def test_custom_wait_callable_no_jitter() -> None:
@@ -157,7 +157,7 @@ def test_custom_wait_callable_receives_arguments() -> None:
         return 1.0
 
     calc = DelayCalculator(delay=wait, jitter="none")
-    _ = calc.compute(retry_index=2, previous_delay=3.5)
+    calc.compute(retry_index=2, previous_delay=3.5)
 
     assert calls == [(2, 3.5)]
 
@@ -212,7 +212,7 @@ def test_custom_wait_callable_invalid_result(return_value: float) -> None:
     )
 
     with pytest.raises(ValueError, match="finite non-negative"):
-        _ = calc.compute(retry_index=1)
+        calc.compute(retry_index=1)
 
 
 def test_custom_wait_callable_drives_retries() -> None:

@@ -135,7 +135,7 @@ def test_delay_is_read_only() -> None:
 )
 def test_validate_exponential_delay(delay: ExponentialDelay, match: str) -> None:
     with pytest.raises(ValueError, match=match):
-        _ = SyncRetrying(delay=delay)
+        SyncRetrying(delay=delay)
 
 
 def test_validate_exponential_max_delay_valid() -> None:
@@ -153,7 +153,7 @@ def test_validate_custom_delay() -> None:
 
 def test_validate_delay_invalid_type() -> None:
     with pytest.raises(TypeError, match="delay must be a number of seconds"):
-        _ = SyncRetrying(delay="1")
+        SyncRetrying(delay="1")
 
 
 def test_derive_jitter_from_fixed_default_for_custom_delay() -> None:
@@ -231,7 +231,7 @@ def test_abstract_wrap_raises() -> None:
     class _Concrete(BaseRetrying):
         wrapper_kind = "test"
 
-        def _wrap(self, func):  # ruff: ignore[missing-return-type-private-function, missing-type-function-argument, no-self-use]
+        def wraps(self, func):  # ruff: ignore[missing-return-type-private-function, missing-type-function-argument, no-self-use]
             return func
 
         def _sleep(self, *, stats) -> None:  # ruff: ignore[missing-type-function-argument, no-self-use, unused-method-argument]
@@ -243,7 +243,7 @@ def test_abstract_wrap_raises() -> None:
         def _safe_call_callback(self, *, callback, stats):  # ruff: ignore[missing-return-type-private-function, missing-type-function-argument, no-self-use]
             return callback(stats)
 
-    assert _Concrete()._wrap(lambda: None)() is None
+    assert _Concrete().wraps(lambda: None)() is None
     assert _Concrete()._sleep(stats=None) is None
     assert _Concrete()._call_callback(callback=lambda x: x, stats=None) is None
     assert _Concrete()._safe_call_callback(callback=lambda x: x, stats=None) is None
@@ -251,7 +251,7 @@ def test_abstract_wrap_raises() -> None:
     instance = _Concrete()
 
     with pytest.raises(NotImplementedError):
-        BaseRetrying._wrap(instance, lambda: None)
+        BaseRetrying.wraps(instance, lambda: None)
     with pytest.raises(NotImplementedError):
         BaseRetrying._sleep(instance, stats=None)
     with pytest.raises(NotImplementedError):
@@ -356,4 +356,4 @@ def test_validate_invalid_options(
     match: str,
 ) -> None:
     with pytest.raises(exception, match=match):
-        _ = SyncRetrying(**kwargs)
+        SyncRetrying(**kwargs)

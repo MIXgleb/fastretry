@@ -76,10 +76,7 @@ class AsyncRetrying[**P, R](
         invoke = (
             func
             if is_coroutine_function(func)
-            else functools.partial(
-                self._run_sync_in_executor,
-                func,  # pyright: ignore[reportArgumentType]
-            )
+            else functools.partial(self._run_sync_in_executor, func)
         )
 
         @functools.wraps(func)

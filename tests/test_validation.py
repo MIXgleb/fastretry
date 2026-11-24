@@ -183,7 +183,7 @@ def test_retry_async_rejects_global_option() -> None:
 
 def test_invalid_value_fails_when_decorator_is_applied() -> None:
     with pytest.raises(ValueError, match="jitter must be one of"):
-        _ = retry(jitter="sometimes")(lambda: None)
+        retry(jitter="sometimes")(lambda: None)
 
 
 def test_validator_replaces_recoverable_mistakes() -> None:

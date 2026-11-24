@@ -212,7 +212,7 @@ class EncodingChecker:
         if expected_eol == _CRLF_EOL:
             normalized = normalized.replace(_LF, _CRLF)
 
-        _ = Path(path).write_bytes(data=normalized.encode(_UTF8))
+        Path(path).write_bytes(data=normalized.encode(_UTF8))
 
     @property
     def _expected_eols(self) -> dict[str, str]:
@@ -302,7 +302,7 @@ def main() -> int:
 
     """
     parser = argparse.ArgumentParser(description=_DESCRIPTION)
-    _ = parser.add_argument(
+    parser.add_argument(
         "--check",
         action="store_true",
         help="report the files without modifying them",

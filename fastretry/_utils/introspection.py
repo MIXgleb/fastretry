@@ -329,14 +329,14 @@ class RetryContext:
             _active_runs[self._run_id] = self._stats
 
         self._previous = _current_run.get()
-        _ = _current_run.set(_CurrentRun(stats=self._stats, run_id=self._run_id))
+        _current_run.set(_CurrentRun(stats=self._stats, run_id=self._run_id))
         return self
 
     def __exit__(
         self,
         *exc_info: object,
     ) -> None:
-        _ = _current_run.set(self._previous)
+        _current_run.set(self._previous)
 
         with _lock:
-            _ = _active_runs.pop(self._run_id, None)
+            _active_runs.pop(self._run_id, None)

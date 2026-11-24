@@ -132,7 +132,7 @@ def test_record_levels(
 
 def test_record_passes_args(log: Log, mocker: MockerFixture) -> None:
     mock_log = mocker.patch.object(_DEFAULT_LOGGER, "log")
-    _ = log.record(log_kind="retry", message="m %s", args=("a",))
+    log.record(log_kind="retry", message="m %s", args=("a",))
     args, _ = mock_log.call_args
     assert args[1] == "m %s"
     assert args[2] == "a"
@@ -164,21 +164,21 @@ def test_record_below_traceback_level(mocker: MockerFixture) -> None:
     )
     log = Log(config=cfg)
     mock_log = mocker.patch.object(_DEFAULT_LOGGER, "log")
-    _ = log.record(log_kind="failure", message="m", args=(), last_exception=ValueError())
+    log.record(log_kind="failure", message="m", args=(), last_exception=ValueError())
     _, kwargs = mock_log.call_args
     assert "exc_info" not in kwargs
 
 
 def test_record_with_extra(log: Log, mocker: MockerFixture) -> None:
     mock_log = mocker.patch.object(_DEFAULT_LOGGER, "log")
-    _ = log.record(log_kind="retry", message="m", args=(), extra={"key": "val"})
+    log.record(log_kind="retry", message="m", args=(), extra={"key": "val"})
     _, kwargs = mock_log.call_args
     assert kwargs["extra"] == {"key": "val"}
 
 
 def test_record_without_extra(log: Log, mocker: MockerFixture) -> None:
     mock_log = mocker.patch.object(_DEFAULT_LOGGER, "log")
-    _ = log.record(log_kind="retry", message="m", args=())
+    log.record(log_kind="retry", message="m", args=())
     _, kwargs = mock_log.call_args
     assert "extra" not in kwargs
 
@@ -215,7 +215,7 @@ def test_bound_call(log: Log, mocker: MockerFixture) -> None:
 def test_bound_failure_with_exc(log: Log, mocker: MockerFixture) -> None:
     mock_log = mocker.patch.object(_DEFAULT_LOGGER, "log")
     exc = ValueError()
-    _ = log.use("failure")("m", last_exception=exc)
+    log.use("failure")("m", last_exception=exc)
     _, kwargs = mock_log.call_args
     assert kwargs["exc_info"] is exc
 
@@ -225,7 +225,7 @@ def test_default_handler_installed_on_first_record(
     log: Log,
     mocker: MockerFixture,
 ) -> None:
-    _ = mocker.patch.object(_DEFAULT_LOGGER, "hasHandlers", return_value=False)
+    mocker.patch.object(_DEFAULT_LOGGER, "hasHandlers", return_value=False)
     mock_log = mocker.patch.object(_DEFAULT_LOGGER, "log")
 
     result = log.record(log_kind="retry", message="m", args=())
@@ -244,11 +244,11 @@ def test_default_handler_installed_once(
     log: Log,
     mocker: MockerFixture,
 ) -> None:
-    _ = mocker.patch.object(_DEFAULT_LOGGER, "hasHandlers", return_value=False)
-    _ = mocker.patch.object(_DEFAULT_LOGGER, "log")
+    mocker.patch.object(_DEFAULT_LOGGER, "hasHandlers", return_value=False)
+    mocker.patch.object(_DEFAULT_LOGGER, "log")
 
-    _ = log.record(log_kind="retry", message="m", args=())
-    _ = log.record(log_kind="retry", message="m", args=())
+    log.record(log_kind="retry", message="m", args=())
+    log.record(log_kind="retry", message="m", args=())
 
     assert len(_DEFAULT_LOGGER.handlers) == 1
 
@@ -258,11 +258,11 @@ def test_default_handler_not_installed_when_logger_configured(
     log: Log,
     mocker: MockerFixture,
 ) -> None:
-    _ = mocker.patch.object(_DEFAULT_LOGGER, "log")
+    mocker.patch.object(_DEFAULT_LOGGER, "log")
     user_handler = logging.NullHandler()
     _DEFAULT_LOGGER.addHandler(user_handler)
 
-    _ = log.record(log_kind="retry", message="m", args=())
+    log.record(log_kind="retry", message="m", args=())
 
     assert _DEFAULT_LOGGER.handlers == [user_handler]
     assert log._installed_handler is True
@@ -273,10 +273,10 @@ def test_default_handler_not_installed_when_ancestor_configured(
     log: Log,
     mocker: MockerFixture,
 ) -> None:
-    _ = mocker.patch.object(_DEFAULT_LOGGER, "log")
-    _ = mocker.patch.object(_DEFAULT_LOGGER, "hasHandlers", return_value=True)
+    mocker.patch.object(_DEFAULT_LOGGER, "log")
+    mocker.patch.object(_DEFAULT_LOGGER, "hasHandlers", return_value=True)
 
-    _ = log.record(log_kind="retry", message="m", args=())
+    log.record(log_kind="retry", message="m", args=())
 
     assert _DEFAULT_LOGGER.handlers == []
     assert log._installed_handler is True
@@ -311,7 +311,7 @@ def test_stderr_handler_follows_current_stream(mocker: MockerFixture) -> None:
     handler = _StderrHandler()
     handler.setFormatter(logging.Formatter("%(message)s"))
     stream = io.StringIO()
-    _ = mocker.patch.object(sys, "stderr", stream)
+    mocker.patch.object(sys, "stderr", stream)
 
     handler.emit(_make_record("hello"))
 
@@ -321,8 +321,8 @@ def test_stderr_handler_follows_current_stream(mocker: MockerFixture) -> None:
 def test_stderr_handler_without_any_stream(mocker: MockerFixture) -> None:
     handler = _StderrHandler()
     handler.stream = None
-    _ = mocker.patch.object(sys, "stderr", None)
-    _ = mocker.patch.object(sys, "__stderr__", None)
+    mocker.patch.object(sys, "stderr", None)
+    mocker.patch.object(sys, "__stderr__", None)
 
     handler.emit(_make_record())
 

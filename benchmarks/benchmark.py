@@ -79,11 +79,11 @@ def measure(
     samples: list[float] = []
 
     for _ in range(_REPEAT):
-        _ = gc.collect()
+        gc.collect()
         started_at = time.perf_counter()
 
         for _ in range(iterations):
-            _ = func()
+            func()
 
         samples.append((time.perf_counter() - started_at) / iterations * 1e6)
 
@@ -114,11 +114,11 @@ async def measure_async(
     samples: list[float] = []
 
     for _ in range(_REPEAT):
-        _ = gc.collect()
+        gc.collect()
         started_at = time.perf_counter()
 
         for _ in range(iterations):
-            _ = await func()
+            await func()
 
         samples.append((time.perf_counter() - started_at) / iterations * 1e6)
 
@@ -176,7 +176,7 @@ def _tenacity_cases() -> "dict[str, Callable[..., object]]":
     """
     try:
         # pyrefly: ignore[missing-import]
-        import tenacity  # pyright: ignore[reportMissingImports] # ruff: ignore[import-outside-top-level]
+        import tenacity  # ruff: ignore[import-outside-top-level]
     except ImportError:
         return {}
 
@@ -203,7 +203,7 @@ def _backoff_cases() -> "dict[str, Callable[..., object]]":
     """
     try:
         # pyrefly: ignore[missing-import]
-        import backoff  # pyright: ignore[reportMissingImports] # ruff: ignore[import-outside-top-level]
+        import backoff  # ruff: ignore[import-outside-top-level]
     except ImportError:
         return {}
 

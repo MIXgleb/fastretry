@@ -334,7 +334,7 @@ def retry[**P, R](
     ) -> "Callable[P, R | UnsetType] | Callable[P, WrappedCoro[R]]":
         if is_coroutine_function(func):
             return AsyncRetrying[P, R](**kwargs).wraps(func)
-        return SyncRetrying[P, R](**kwargs).wraps(func)  # pyright: ignore[reportArgumentType]
+        return SyncRetrying[P, R](**kwargs).wraps(func)
 
     validate_decorator_kwargs(
         kwargs=kwargs,

@@ -132,7 +132,7 @@ def default_on_success(stats: "RetryStats") -> None:
         message = "Function executed successfully. Result type: %s."
         args = (type(result).__name__,)
 
-    _ = stats.log.record(
+    stats.log.record(
         log_kind="success",
         message=message,
         args=args,
@@ -152,7 +152,7 @@ def default_on_retry(stats: "RetryStats") -> None:
     """
     stats_attempt = stats.attempt
 
-    _ = stats.log.record(
+    stats.log.record(
         log_kind="retry",
         message="Error executing the function. Try %d of %d.",
         args=(stats_attempt.retry_index, stats.decorator.attempts),
@@ -161,7 +161,7 @@ def default_on_retry(stats: "RetryStats") -> None:
     )
 
     if not isinstance(stats_attempt.computed_delay, UnsetType) and stats_attempt.computed_delay > 0:
-        _ = stats.log.record(
+        stats.log.record(
             log_kind="sleep",
             message="Wait %s seconds between attempts.",
             args=(stats_attempt.computed_delay,),
@@ -186,7 +186,7 @@ def default_on_failure(stats: "RetryStats") -> None:
     else:
         message = "Failed the execution of the function after %d attempts."
 
-    _ = stats.log.record(
+    stats.log.record(
         log_kind="failure",
         message=message,
         args=(stats_attempt.retry_index,),
