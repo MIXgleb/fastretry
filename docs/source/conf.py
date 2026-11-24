@@ -5,17 +5,23 @@ import pathlib
 import sys
 import tomllib
 from typing import (
-    Final,
+    TYPE_CHECKING,
     cast,
     override,
 )
 
-from sphinx.application import (
-    Sphinx,
-)
+if TYPE_CHECKING:
+    from typing import (
+        Final,
+    )
+
+    from sphinx.application import (
+        Sphinx,
+    )
+
 
 # -- Path setup --------------------------------------------------------------
-_ROOT: Final[pathlib.Path] = pathlib.Path(__file__).resolve().parent.parent.parent
+_ROOT: "Final[pathlib.Path]" = pathlib.Path(__file__).resolve().parent.parent.parent
 """Repository root: ``fastretry`` is imported from it and ``pyproject.toml`` is read from it."""
 
 sys.path.insert(0, str(_ROOT))
@@ -106,7 +112,7 @@ nitpick_ignore = [
 ]
 
 
-def setup(_: Sphinx) -> None:
+def setup(_: "Sphinx") -> None:
     """Register the documentation build hooks."""
     exclude_warnings = (
         "duplicate object description of fastretry.callbacks.RetryCallbacks.on_success",
@@ -127,7 +133,10 @@ def setup(_: Sphinx) -> None:
 
     class _DupFilter(logging.Filter):
         @override
-        def filter(self, record: logging.LogRecord) -> bool:
+        def filter(
+            self,
+            record: logging.LogRecord,
+        ) -> bool:
             message = record.getMessage()
             return not any(warn in message for warn in exclude_warnings)
 

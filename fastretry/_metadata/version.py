@@ -4,13 +4,19 @@ from functools import (
     cache,
 )
 from typing import (
-    Final,
+    TYPE_CHECKING,
 )
 
-_PACKAGE_NAME: Final[str] = "fastretry"
+if TYPE_CHECKING:
+    from typing import (
+        Final,
+    )
+
+
+_PACKAGE_NAME: "Final[str]" = "fastretry"
 """Distribution name used to look up the installed version."""
 
-_FALLBACK_VERSION: Final[str] = "0.0.0"
+_FALLBACK_VERSION: "Final[str]" = "0.0.0"
 """Version reported when the package metadata is not available."""
 
 

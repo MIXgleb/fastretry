@@ -3,22 +3,28 @@
 import dataclasses as dc
 import logging
 import sys
-from collections.abc import (
-    Mapping,
-)
 from enum import (
     IntEnum,
 )
 from typing import (
-    Any,
-    ClassVar,
-    Final,
-    Literal,
+    TYPE_CHECKING,
     TextIO,
     assert_never,
     overload,
     override,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Mapping,
+    )
+    from typing import (
+        Any,
+        ClassVar,
+        Final,
+        Literal,
+    )
+
 
 type _LogKind = Literal["success", "retry", "failure", "sleep"]
 """
@@ -30,20 +36,20 @@ Kind of log message; every kind has its own configured level.
 - ``"sleep"`` — emitted before sleeping between attempts.
 """
 
-FASTRETRY_LOGGER_NAME: Final[str] = "fastretry"
+FASTRETRY_LOGGER_NAME: "Final[str]" = "fastretry"
 """Name of the logger that all retry decorators write to."""
 
-_DEFAULT_LOGGER: Final[logging.Logger] = logging.getLogger(FASTRETRY_LOGGER_NAME)
+_DEFAULT_LOGGER: "Final[logging.Logger]" = logging.getLogger(FASTRETRY_LOGGER_NAME)
 """Logger resolved once at import; the built-in handler is attached lazily."""
 
-_DEFAULT_LOG_FORMAT: Final[str] = (
+_DEFAULT_LOG_FORMAT: "Final[str]" = (
     "{asctime} [{levelname:^9}] {fname} "
     "[{retry_index}/{attempts} in {attempt_duration:.2f}s] "
     "({total_elapsed:.2f}s) [{exception_type}]: {message}"
 )
 """Format of the messages written by the built-in console handler."""
 
-_FORMAT_DEFAULTS: Final[dict[str, object]] = {
+_FORMAT_DEFAULTS: "Final[dict[str, object]]" = {
     "fname": "<unknown>",
     "retry_index": "?",
     "attempts": "?",
@@ -142,11 +148,11 @@ class LoggerConfig:
 
     """
 
-    level_success: LogLevel
-    level_retry: LogLevel
-    level_failure: LogLevel
-    level_sleep: LogLevel
-    traceback_min_level: LogLevel
+    level_success: "LogLevel"
+    level_retry: "LogLevel"
+    level_failure: "LogLevel"
+    level_sleep: "LogLevel"
+    traceback_min_level: "LogLevel"
     disable_logging: bool
     install_default_handler: bool
 
@@ -175,14 +181,17 @@ class Log:
 
     """
 
-    __slots__ = ("_bound", "_config")
+    __slots__ = (
+        "_bound",
+        "_config",
+    )
 
-    _installed_handler: ClassVar[bool] = False
+    _installed_handler: "ClassVar[bool]" = False
 
     def __init__(
         self,
         *,
-        config: LoggerConfig,
+        config: "LoggerConfig",
     ) -> None:
         self._config = config
         self._bound: dict[_LogKind, _BoundLog[_LogKind]] = {
@@ -193,18 +202,18 @@ class Log:
         }
 
     @overload
-    def use(self, log_kind: Literal["retry"]) -> '_BoundLog[Literal["retry"]]': ...
+    def use(self, log_kind: 'Literal["retry"]') -> '_BoundLog[Literal["retry"]]': ...
 
     @overload
-    def use(self, log_kind: Literal["failure"]) -> '_BoundLog[Literal["failure"]]': ...
+    def use(self, log_kind: 'Literal["failure"]') -> '_BoundLog[Literal["failure"]]': ...
 
     @overload
-    def use(self, log_kind: Literal["sleep"]) -> '_BoundLog[Literal["sleep"]]': ...
+    def use(self, log_kind: 'Literal["sleep"]') -> '_BoundLog[Literal["sleep"]]': ...
 
     @overload
-    def use(self, log_kind: Literal["success"]) -> '_BoundLog[Literal["success"]]': ...
+    def use(self, log_kind: 'Literal["success"]') -> '_BoundLog[Literal["success"]]': ...
 
-    def use(self, log_kind: _LogKind) -> "_BoundLog[Any]":
+    def use(self, log_kind: "_LogKind") -> "_BoundLog[Any]":
         """
         Select a logger kind.
 
@@ -232,11 +241,11 @@ class Log:
     def record(
         self,
         *,
-        log_kind: _LogKind,
+        log_kind: "_LogKind",
         message: str,
         args: tuple[object, ...],
         last_exception: BaseException | None = None,
-        extra: Mapping[str, object] | None = None,
+        extra: "Mapping[str, object] | None" = None,
     ) -> bool:
         """
         Record a log message for ``log_kind`` and dispatch it.
@@ -290,8 +299,8 @@ class Log:
 
     def _resolve_log_kind(
         self,
-        log_kind: _LogKind,
-    ) -> LogLevel:
+        log_kind: "_LogKind",
+    ) -> "LogLevel":
         config = self._config
 
         match log_kind:
@@ -340,7 +349,7 @@ class Log:
         cls._installed_handler = True
 
 
-class _BoundLog[LK: _LogKind]:
+class _BoundLog[LK: "_LogKind"]:
     """
     Callable bound to a specific logger kind.
 
@@ -357,11 +366,14 @@ class _BoundLog[LK: _LogKind]:
 
     """
 
-    __slots__ = ("_log", "_log_kind")
+    __slots__ = (
+        "_log",
+        "_log_kind",
+    )
 
     def __init__(
         self,
-        log: Log,
+        log: "Log",
         log_kind: LK,
     ) -> None:
         self._log = log
@@ -373,7 +385,7 @@ class _BoundLog[LK: _LogKind]:
         message: str,
         /,
         *args: object,
-        extra: Mapping[str, object] | None = None,
+        extra: "Mapping[str, object] | None" = None,
     ) -> bool: ...
 
     @overload
@@ -383,7 +395,7 @@ class _BoundLog[LK: _LogKind]:
         /,
         *args: object,
         last_exception: BaseException | None,
-        extra: Mapping[str, object] | None = None,
+        extra: "Mapping[str, object] | None" = None,
     ) -> bool: ...
 
     def __call__(
@@ -392,7 +404,7 @@ class _BoundLog[LK: _LogKind]:
         /,
         *args: object,
         last_exception: BaseException | None = None,
-        extra: Mapping[str, object] | None = None,
+        extra: "Mapping[str, object] | None" = None,
     ) -> bool:
         """
         Emit a log message using the bound logger kind.

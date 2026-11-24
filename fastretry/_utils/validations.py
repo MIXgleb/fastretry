@@ -20,7 +20,7 @@ from concurrent.futures import (
     Executor,
 )
 from typing import (
-    Final,
+    TYPE_CHECKING,
     cast,
     final,
 )
@@ -28,15 +28,11 @@ from typing import (
 from fastretry._compat.sentinels import (
     UnsetType,
 )
-from fastretry._configs.defaults import (
-    Defaults,
-)
 from fastretry._utils.callbacks import (
     CALLBACK_NAMES,
 )
 from fastretry._utils.delays import (
     JITTER_STRATEGIES,
-    Delay,
     ExponentialDelay,
 )
 from fastretry._utils.logs import (
@@ -45,14 +41,27 @@ from fastretry._utils.logs import (
 from fastretry._utils.shared_loop import (
     ASYNC_CALLBACK_MODES,
 )
-from fastretry._utils.stats import (
-    DecoratorOptions,
-)
-from fastretry._utils.warnings import (
-    Warnings,
-)
 
-RETRY_OPTIONS: Final[frozenset[str]] = frozenset(
+if TYPE_CHECKING:
+    from typing import (
+        Final,
+    )
+
+    from fastretry._configs.defaults import (
+        Defaults,
+    )
+    from fastretry._utils.delays import (
+        Delay,
+    )
+    from fastretry._utils.stats import (
+        DecoratorOptions,
+    )
+    from fastretry._utils.warnings import (
+        Warnings,
+    )
+
+
+RETRY_OPTIONS: "Final[frozenset[str]]" = frozenset(
     {
         "attempts",
         "callbacks",
@@ -70,10 +79,10 @@ Options accepted by both :func:`~fastretry.retry` and
 :func:`~fastretry.retry_async`.
 """
 
-RETRY_ASYNC_OPTIONS: Final[frozenset[str]] = RETRY_OPTIONS | {"executor"}
+RETRY_ASYNC_OPTIONS: "Final[frozenset[str]]" = RETRY_OPTIONS | {"executor"}
 """Options accepted by :func:`~fastretry.retry_async`."""
 
-GLOBAL_RETRY_OPTIONS: Final[frozenset[str]] = frozenset(
+GLOBAL_RETRY_OPTIONS: "Final[frozenset[str]]" = frozenset(
     {
         "async_callback_mode",
         "jitter_for_exponential",
@@ -86,7 +95,7 @@ GLOBAL_RETRY_OPTIONS: Final[frozenset[str]] = frozenset(
 )
 """Retry options that are configurable only through :attr:`~fastretry.config.retry`."""
 
-GLOBAL_LOGGING_OPTIONS: Final[frozenset[str]] = frozenset(
+GLOBAL_LOGGING_OPTIONS: "Final[frozenset[str]]" = frozenset(
     {
         "install_default_handler",
         "level_failure",
@@ -98,13 +107,13 @@ GLOBAL_LOGGING_OPTIONS: Final[frozenset[str]] = frozenset(
 )
 """Logging options that are configurable only through :attr:`~fastretry.config.logging`."""
 
-_GLOBAL_SCOPES: Final[dict[str, str]] = {
+_GLOBAL_SCOPES: "Final[dict[str, str]]" = {
     **dict.fromkeys(sorted(GLOBAL_RETRY_OPTIONS), "config.retry(...)"),
     **dict.fromkeys(sorted(GLOBAL_LOGGING_OPTIONS), "config.logging(...)"),
 }
 """Settings entry point for every option that cannot be passed to a decorator."""
 
-_KNOWN_OPTIONS: Final[tuple[str, ...]] = tuple(
+_KNOWN_OPTIONS: "Final[tuple[str, ...]]" = tuple(
     sorted(RETRY_OPTIONS | RETRY_ASYNC_OPTIONS | GLOBAL_RETRY_OPTIONS | GLOBAL_LOGGING_OPTIONS),
 )
 """Every option name a user may have meant, used for suggestions."""
@@ -112,7 +121,7 @@ _KNOWN_OPTIONS: Final[tuple[str, ...]] = tuple(
 
 def validate_decorator_kwargs(
     *,
-    kwargs: Mapping[str, object],
+    kwargs: "Mapping[str, object]",
     decorator_name: str,
     allow_executor: bool = False,
 ) -> None:
@@ -192,16 +201,16 @@ class OptionsValidator:
     def __init__(
         self,
         *,
-        warnings: Warnings,
+        warnings: "Warnings",
     ) -> None:
         self._warnings = warnings
 
     def validate_decorator_options(
         self,
         *,
-        options: DecoratorOptions,
+        options: "DecoratorOptions",
         callbacks: object,
-    ) -> DecoratorOptions:
+    ) -> "DecoratorOptions":
         """
         Validate everything a decorator resolved before its first attempt.
 
@@ -264,7 +273,7 @@ class OptionsValidator:
     def validate_defaults_options(
         self,
         *,
-        defaults: Defaults,
+        defaults: "Defaults",
     ) -> None:
         """
         Validate every value configured through the ``config`` entry point.
@@ -365,7 +374,7 @@ class OptionsValidator:
         self,
         *,
         delay: object,
-    ) -> Delay:
+    ) -> "Delay":
         """
         Validate the delay configuration.
 
@@ -422,7 +431,7 @@ class OptionsValidator:
     @staticmethod
     def _validate_exponential_delay(
         *,
-        delay: ExponentialDelay,
+        delay: "ExponentialDelay",
     ) -> None:
         """
         Validate the parameters of an exponential backoff.
@@ -460,7 +469,7 @@ class OptionsValidator:
     @staticmethod
     def _validate_booleans(
         *,
-        values: Mapping[str, object],
+        values: "Mapping[str, object]",
     ) -> None:
         """
         Validate that every value is a :class:`bool`.
@@ -484,7 +493,7 @@ class OptionsValidator:
     @staticmethod
     def _validate_exception_types(
         *,
-        values: Mapping[str, object],
+        values: "Mapping[str, object]",
     ) -> None:
         """
         Validate that every value is an exception class or a tuple of them.
@@ -516,7 +525,7 @@ class OptionsValidator:
     @staticmethod
     def _validate_selection(
         *,
-        values: Mapping[str, object],
+        values: "Mapping[str, object]",
         allowed: frozenset[str],
     ) -> None:
         """
@@ -547,7 +556,7 @@ class OptionsValidator:
     @staticmethod
     def _validate_callables(
         *,
-        values: Mapping[str, object],
+        values: "Mapping[str, object]",
     ) -> None:
         """
         Validate that every value is callable or ``None``.
@@ -573,7 +582,7 @@ class OptionsValidator:
     @staticmethod
     def _validate_log_levels(
         *,
-        values: Mapping[str, object],
+        values: "Mapping[str, object]",
     ) -> None:
         """
         Validate that every value is a :class:`~fastretry.logging.LogLevel`.

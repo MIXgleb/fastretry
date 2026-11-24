@@ -6,10 +6,8 @@ import contextvars
 import functools
 import inspect
 import time
-from collections.abc import (
-    Callable,
-)
 from typing import (
+    TYPE_CHECKING,
     override,
 )
 
@@ -19,25 +17,31 @@ from fastretry._compat.sentinels import (
 from fastretry._retryings.base_retrying import (
     BaseRetrying,
 )
-from fastretry._utils.callbacks import (
-    CallbackType,
-)
 from fastretry._utils.introspection import (
     RetryContext,
 )
 from fastretry._utils.shared_loop import (
     shared_loop,
 )
-from fastretry._utils.stats import (
-    RetryStats,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Callable,
+    )
+
+    from fastretry._utils.callbacks import (
+        CallbackType,
+    )
+    from fastretry._utils.stats import (
+        RetryStats,
+    )
 
 
 class SyncRetrying[**P, R](
     BaseRetrying[
         R,
-        Callable[P, R],
-        Callable[P, R | UnsetType],
+        "Callable[P, R]",
+        "Callable[P, R | UnsetType]",
     ],
 ):
     """
@@ -52,8 +56,8 @@ class SyncRetrying[**P, R](
     @override
     def wraps(
         self,
-        func: Callable[P, R],
-    ) -> Callable[P, R | UnsetType]:
+        func: "Callable[P, R]",
+    ) -> "Callable[P, R | UnsetType]":
         on_success = self.callbacks.on_success
         on_retry = self.callbacks.on_retry
         on_failure = self.callbacks.on_failure
@@ -61,7 +65,7 @@ class SyncRetrying[**P, R](
         fname = getattr(func, "__qualname__", "<anonymous>")
 
         @functools.wraps(func)
-        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R | UnsetType:
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> "R | UnsetType":
             stats = self._stats.for_call(
                 args=args,
                 kwargs=kwargs,
@@ -104,7 +108,7 @@ class SyncRetrying[**P, R](
     def _sleep(
         self,
         *,
-        stats: RetryStats,
+        stats: "RetryStats",
     ) -> None:
         stats_attempt = stats.attempt
 
@@ -117,8 +121,8 @@ class SyncRetrying[**P, R](
     def _call_callback(
         self,
         *,
-        callback: CallbackType,
-        stats: RetryStats,
+        callback: "CallbackType",
+        stats: "RetryStats",
     ) -> None:
         result = callback(stats)
 
@@ -162,8 +166,8 @@ class SyncRetrying[**P, R](
     def _safe_call_callback(
         self,
         *,
-        callback: CallbackType,
-        stats: RetryStats,
+        callback: "CallbackType",
+        stats: "RetryStats",
     ) -> None:
         try:
             self._call_callback(callback=callback, stats=stats)

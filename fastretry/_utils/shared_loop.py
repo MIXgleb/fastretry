@@ -29,13 +29,19 @@ import contextlib
 import os
 import threading
 from typing import (
-    Final,
-    Literal,
+    TYPE_CHECKING,
 )
 
-from fastretry._compat.aliases import (
-    Coro,
-)
+if TYPE_CHECKING:
+    from typing import (
+        Final,
+        Literal,
+    )
+
+    from fastretry._compat.aliases import (
+        Coro,
+    )
+
 
 type AsyncCallbackMode = Literal[
     "thread_per_call",
@@ -57,7 +63,7 @@ serialized in one thread, they run in a dedicated daemon thread rather than
 the calling one, and the loop lifecycle is shared by the whole process.
 """
 
-ASYNC_CALLBACK_MODES: Final[frozenset[str]] = frozenset(
+ASYNC_CALLBACK_MODES: "Final[frozenset[str]]" = frozenset(
     {
         "thread_per_call",
         "shared_loop_when_running",
@@ -66,13 +72,13 @@ ASYNC_CALLBACK_MODES: Final[frozenset[str]] = frozenset(
 )
 """Every supported :data:`AsyncCallbackMode` value."""
 
-_WAIT_SLICE: Final[float] = 0.25
+_WAIT_SLICE: "Final[float]" = 0.25
 """Seconds a caller waits for a callback before re-checking the loop health."""
 
-_START_TIMEOUT: Final[float] = 5.0
+_START_TIMEOUT: "Final[float]" = 5.0
 """Seconds :meth:`SharedLoop._start` waits for the new loop to start running."""
 
-_SHUTDOWN_TIMEOUT: Final[float] = 5.0
+_SHUTDOWN_TIMEOUT: "Final[float]" = 5.0
 """Seconds :meth:`SharedLoop.shutdown` waits for the loop thread to exit."""
 
 
@@ -116,7 +122,7 @@ class SharedLoop:
 
     def run_callback(
         self,
-        coro: Coro[None],
+        coro: "Coro[None]",
     ) -> None:
         """
         Run a callback coroutine on the shared loop and wait for it.
@@ -166,7 +172,7 @@ class SharedLoop:
         future: concurrent.futures.Future[None],
         *,
         loop: asyncio.AbstractEventLoop,
-        coro: Coro[None],
+        coro: "Coro[None]",
     ) -> None:
         """
         Wait for a callback, detecting a dead loop instead of hanging.
@@ -288,7 +294,7 @@ class SharedLoop:
         )
 
     @staticmethod
-    def _abandon(coro: Coro[None]) -> None:
+    def _abandon(coro: "Coro[None]") -> None:
         """
         Close a callback whose loop is gone.
 
@@ -336,7 +342,7 @@ class SharedLoop:
 
     @staticmethod
     async def _run_guarded(
-        coro: Coro[None],
+        coro: "Coro[None]",
         errors: list[BaseException],
     ) -> None:
         """
@@ -360,7 +366,7 @@ class SharedLoop:
             errors.append(exc)
 
 
-shared_loop: Final[SharedLoop] = SharedLoop()
+shared_loop: "Final[SharedLoop]" = SharedLoop()
 """Process-wide shared loop used when ``async_callback_mode`` asks for it."""
 
 _ = atexit.register(shared_loop.shutdown)

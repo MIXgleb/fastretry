@@ -19,44 +19,52 @@ must not block the event loop.
 
 """
 
-from collections.abc import (
-    Callable,
-)
-from concurrent.futures import (
-    Executor,
-)
 from typing import (
+    TYPE_CHECKING,
     Protocol,
-    Unpack,
     overload,
 )
 
-from fastretry._compat.aliases import (
-    Coro,
-    CoroType,
-    RetryOnExceptionType,
-    WrappedCoro,
-)
 from fastretry._compat.sentinels import (
     UNSET,
-    UnsetType,
-)
-from fastretry._compat.types import (
-    RetryWithExecutorKwargs,
 )
 from fastretry._retryings.async_retrying import (
     AsyncRetrying,
 )
-from fastretry._utils.callbacks import (
-    RetryCallbacks,
-)
-from fastretry._utils.delays import (
-    Delay,
-    JitterStrategy,
-)
 from fastretry._utils.validations import (
     validate_decorator_kwargs,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Callable,
+    )
+    from concurrent.futures import (
+        Executor,
+    )
+    from typing import (
+        Unpack,
+    )
+
+    from fastretry._compat.aliases import (
+        Coro,
+        CoroType,
+        RetryOnExceptionType,
+        WrappedCoro,
+    )
+    from fastretry._compat.sentinels import (
+        UnsetType,
+    )
+    from fastretry._compat.types import (
+        RetryWithExecutorKwargs,
+    )
+    from fastretry._utils.callbacks import (
+        RetryCallbacks,
+    )
+    from fastretry._utils.delays import (
+        Delay,
+        JitterStrategy,
+    )
 
 
 class _RetryAsyncDecorator(Protocol):
@@ -69,10 +77,10 @@ class _RetryAsyncDecorator(Protocol):
     """
 
     @overload
-    def __call__[**P, R](self, func: Callable[P, Coro[R]]) -> Callable[P, CoroType[R]]: ...
+    def __call__[**P, R](self, func: "Callable[P, Coro[R]]") -> "Callable[P, CoroType[R]]": ...
 
     @overload
-    def __call__[**P, R](self, func: Callable[P, R]) -> Callable[P, CoroType[R]]: ...
+    def __call__[**P, R](self, func: "Callable[P, R]") -> "Callable[P, CoroType[R]]": ...
 
 
 class _RetryAsyncDecoratorWithDefault[D](Protocol):
@@ -85,62 +93,62 @@ class _RetryAsyncDecoratorWithDefault[D](Protocol):
     """
 
     @overload
-    def __call__[**P, R](self, func: Callable[P, Coro[R]]) -> Callable[P, CoroType[R | D]]: ...
+    def __call__[**P, R](self, func: "Callable[P, Coro[R]]") -> "Callable[P, CoroType[R | D]]": ...
 
     @overload
-    def __call__[**P, R](self, func: Callable[P, R]) -> Callable[P, CoroType[R | D]]: ...
+    def __call__[**P, R](self, func: "Callable[P, R]") -> "Callable[P, CoroType[R | D]]": ...
 
 
 @overload
 def retry_async[**P, R](
-    func: Callable[P, Coro[R]],
+    func: "Callable[P, Coro[R]]",
     /,
-) -> Callable[P, CoroType[R]]: ...
+) -> "Callable[P, CoroType[R]]": ...
 
 
 @overload
 def retry_async[**P, R](
-    func: Callable[P, R],
+    func: "Callable[P, R]",
     /,
-) -> Callable[P, CoroType[R]]: ...
+) -> "Callable[P, CoroType[R]]": ...
 
 
 @overload
 def retry_async[D](
     *,
     return_default_value: D,
-    attempts: int | UnsetType = UNSET,
-    delay: Delay | UnsetType = UNSET,
-    jitter: JitterStrategy | UnsetType = UNSET,
-    disable_logging: bool | UnsetType = UNSET,
-    disable_warnings: bool | UnsetType = UNSET,
-    retry_on: RetryOnExceptionType | UnsetType = UNSET,
-    no_retry_on: RetryOnExceptionType | UnsetType = UNSET,
-    callbacks: RetryCallbacks | UnsetType | None = UNSET,
-    executor: Executor | UnsetType = UNSET,
-) -> _RetryAsyncDecoratorWithDefault[D]: ...
+    attempts: "int | UnsetType" = UNSET,
+    delay: "Delay | UnsetType" = UNSET,
+    jitter: "JitterStrategy | UnsetType" = UNSET,
+    disable_logging: "bool | UnsetType" = UNSET,
+    disable_warnings: "bool | UnsetType" = UNSET,
+    retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    no_retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    callbacks: "RetryCallbacks | UnsetType | None" = UNSET,
+    executor: "Executor | UnsetType" = UNSET,
+) -> "_RetryAsyncDecoratorWithDefault[D]": ...
 
 
 @overload
 def retry_async(
     *,
-    attempts: int | UnsetType = UNSET,
-    return_default_value: UnsetType = UNSET,
-    delay: Delay | UnsetType = UNSET,
-    jitter: JitterStrategy | UnsetType = UNSET,
-    disable_logging: bool | UnsetType = UNSET,
-    disable_warnings: bool | UnsetType = UNSET,
-    retry_on: RetryOnExceptionType | UnsetType = UNSET,
-    no_retry_on: RetryOnExceptionType | UnsetType = UNSET,
-    callbacks: RetryCallbacks | UnsetType | None = UNSET,
-    executor: Executor | UnsetType = UNSET,
-) -> _RetryAsyncDecorator: ...
+    attempts: "int | UnsetType" = UNSET,
+    return_default_value: "UnsetType" = UNSET,
+    delay: "Delay | UnsetType" = UNSET,
+    jitter: "JitterStrategy | UnsetType" = UNSET,
+    disable_logging: "bool | UnsetType" = UNSET,
+    disable_warnings: "bool | UnsetType" = UNSET,
+    retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    no_retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    callbacks: "RetryCallbacks | UnsetType | None" = UNSET,
+    executor: "Executor | UnsetType" = UNSET,
+) -> "_RetryAsyncDecorator": ...
 
 
 def retry_async[**P, R](
-    func: Callable[P, R] | Callable[P, CoroType[R]] | None = None,
+    func: "Callable[P, R] | Callable[P, CoroType[R]] | None" = None,
     /,
-    **kwargs: Unpack[RetryWithExecutorKwargs[R]],
+    **kwargs: "Unpack[RetryWithExecutorKwargs[R]]",
 ) -> object:
     """
     Decorate a function to run it asynchronously with retries.
@@ -238,8 +246,8 @@ def retry_async[**P, R](
     """
 
     def wrap(
-        func: Callable[P, R] | Callable[P, Coro[R]],
-    ) -> Callable[P, WrappedCoro[R]]:
+        func: "Callable[P, R] | Callable[P, Coro[R]]",
+    ) -> "Callable[P, WrappedCoro[R]]":
         return AsyncRetrying[P, R](**kwargs).wraps(func)
 
     validate_decorator_kwargs(

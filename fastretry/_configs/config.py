@@ -2,23 +2,30 @@
 
 import contextlib
 import dataclasses as dc
-from collections.abc import (
-    Generator,
-)
 from typing import (
-    Unpack,
+    TYPE_CHECKING,
 )
 
-from fastretry._compat.types import (
-    DefaultsKwargs,
-    LoggingDefaultsKwargs,
-    RetryDefaultsKwargs,
-)
 from fastretry._configs.defaults import (
     context_defaults,
     get_defaults,
     global_defaults,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Generator,
+    )
+    from typing import (
+        Final,
+        Unpack,
+    )
+
+    from fastretry._compat.types import (
+        DefaultsKwargs,
+        LoggingDefaultsKwargs,
+        RetryDefaultsKwargs,
+    )
 
 
 class _ResetNamespace:
@@ -38,7 +45,7 @@ class _RetryNamespace:
 
     def __call__(
         self,
-        **kwargs: Unpack[RetryDefaultsKwargs],
+        **kwargs: "Unpack[RetryDefaultsKwargs]",
     ) -> None:
         """
         Configure default retry options.
@@ -123,7 +130,7 @@ class _LoggingNamespace:
 
     def __call__(
         self,
-        **kwargs: Unpack[LoggingDefaultsKwargs],
+        **kwargs: "Unpack[LoggingDefaultsKwargs]",
     ) -> None:
         """
         Configure logging for the retry decorators.
@@ -191,8 +198,8 @@ class _ContextNamespace:
     @contextlib.contextmanager
     def __call__(
         self,
-        **kwargs: Unpack[DefaultsKwargs],
-    ) -> Generator[None]:
+        **kwargs: "Unpack[DefaultsKwargs]",
+    ) -> "Generator[None]":
         """
         Use a per-context defaults instance within the block.
 
@@ -214,6 +221,11 @@ class _ContextNamespace:
         ----------
         **kwargs : Unpack[DefaultsKwargs]
             Initial overrides applied on top of the copied defaults.
+
+        Yields
+        ------
+        Generator
+            input/output of the context manager
 
         """
         fresh = dc.replace(global_defaults)
@@ -252,5 +264,5 @@ class _ConfigNamespace:
     context = _ContextNamespace()
 
 
-config = _ConfigNamespace()
+config: "Final[_ConfigNamespace]" = _ConfigNamespace()
 """Global configuration entry point: ``config.retry``, ``config.logging``, ``config.context``."""

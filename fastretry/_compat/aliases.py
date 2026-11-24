@@ -1,13 +1,19 @@
 """Shared type aliases."""
 
-import types
-from collections.abc import (
-    Coroutine,
+from typing import (
+    TYPE_CHECKING,
 )
 
-from fastretry._compat.sentinels import (
-    UnsetType,
-)
+if TYPE_CHECKING:
+    import types
+    from collections.abc import (
+        Coroutine,
+    )
+
+    from fastretry._compat.sentinels import (
+        UnsetType,
+    )
+
 
 type Coro[R] = Coroutine[object, object, R]
 """Anything that can be awaited with result ``R``, as accepted by the decorators."""

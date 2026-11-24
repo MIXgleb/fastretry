@@ -1,72 +1,78 @@
 """Shared type definitions for the retry package."""
 
-from concurrent.futures import (
-    Executor,
-)
 from typing import (
-    ReadOnly,
+    TYPE_CHECKING,
 )
 
-from fastretry._compat.aliases import (
-    RetryOnExceptionType,
-)
 from fastretry._compat.nodes import (
     TypedDict,
 )
-from fastretry._compat.sentinels import (
-    UnsetType,
-)
-from fastretry._utils.callbacks import (
-    CallbackType,
-    RetryCallbacks,
-)
-from fastretry._utils.delays import (
-    Delay,
-    JitterStrategy,
-)
-from fastretry._utils.logs import (
-    LogLevel,
-)
-from fastretry._utils.shared_loop import (
-    AsyncCallbackMode,
-)
+
+if TYPE_CHECKING:
+    from concurrent.futures import (
+        Executor,
+    )
+    from typing import (
+        ReadOnly,
+    )
+
+    from fastretry._compat.aliases import (
+        RetryOnExceptionType,
+    )
+    from fastretry._compat.sentinels import (
+        UnsetType,
+    )
+    from fastretry._utils.callbacks import (
+        CallbackType,
+        RetryCallbacks,
+    )
+    from fastretry._utils.delays import (
+        Delay,
+        JitterStrategy,
+    )
+    from fastretry._utils.logs import (
+        LogLevel,
+    )
+    from fastretry._utils.shared_loop import (
+        AsyncCallbackMode,
+    )
 
 
 class _RetryOptions[R](TypedDict, total=False):
-    attempts: ReadOnly[int | UnsetType]
-    return_default_value: ReadOnly[R | UnsetType]
-    delay: ReadOnly[Delay | UnsetType]
-    jitter: ReadOnly[JitterStrategy | UnsetType]
-    disable_logging: ReadOnly[bool | UnsetType]
-    disable_warnings: ReadOnly[bool | UnsetType]
-    retry_on: ReadOnly[RetryOnExceptionType | UnsetType]
-    no_retry_on: ReadOnly[RetryOnExceptionType | UnsetType]
-    callbacks: ReadOnly[RetryCallbacks | UnsetType | None]
+    attempts: "ReadOnly[int | UnsetType]"
+    return_default_value: "ReadOnly[R | UnsetType]"
+    delay: "ReadOnly[Delay | UnsetType]"
+    jitter: "ReadOnly[JitterStrategy | UnsetType]"
+    disable_logging: "ReadOnly[bool | UnsetType]"
+    disable_warnings: "ReadOnly[bool | UnsetType]"
+    retry_on: "ReadOnly[RetryOnExceptionType | UnsetType]"
+    no_retry_on: "ReadOnly[RetryOnExceptionType | UnsetType]"
+    callbacks: "ReadOnly[RetryCallbacks | UnsetType | None]"
 
 
 class _RetryDefaultOptions(TypedDict, total=False):
-    attempts: ReadOnly[int]
-    delay: ReadOnly[Delay]
-    disable_logging: ReadOnly[bool]
-    disable_warnings: ReadOnly[bool]
-    retry_on: ReadOnly[RetryOnExceptionType]
-    no_retry_on: ReadOnly[RetryOnExceptionType]
-    unwrap_single_exception: ReadOnly[bool]
-    on_success: ReadOnly[CallbackType | None]
-    on_retry: ReadOnly[CallbackType | None]
-    on_failure: ReadOnly[CallbackType | None]
-    jitter_for_exponential: ReadOnly[JitterStrategy]
-    jitter_for_fixed: ReadOnly[JitterStrategy]
-    async_callback_mode: ReadOnly[AsyncCallbackMode]
+    attempts: "ReadOnly[int]"
+    delay: "ReadOnly[Delay]"
+    disable_logging: "ReadOnly[bool]"
+    disable_warnings: "ReadOnly[bool]"
+    retry_on: "ReadOnly[RetryOnExceptionType]"
+    no_retry_on: "ReadOnly[RetryOnExceptionType]"
+    unwrap_single_exception: "ReadOnly[bool]"
+    on_success: "ReadOnly[CallbackType | None]"
+    on_retry: "ReadOnly[CallbackType | None]"
+    on_failure: "ReadOnly[CallbackType | None]"
+    jitter_for_exponential: "ReadOnly[JitterStrategy]"
+    jitter_for_fixed: "ReadOnly[JitterStrategy]"
+    async_callback_mode: "ReadOnly[AsyncCallbackMode]"
 
 
 class _LoggingDefaultOptions(TypedDict, total=False):
-    level_success: ReadOnly[LogLevel]
-    level_retry: ReadOnly[LogLevel]
-    level_failure: ReadOnly[LogLevel]
-    level_sleep: ReadOnly[LogLevel]
-    traceback_min_level: ReadOnly[LogLevel]
-    install_default_handler: ReadOnly[bool]
+    level_success: "ReadOnly[LogLevel]"
+    level_retry: "ReadOnly[LogLevel]"
+    level_failure: "ReadOnly[LogLevel]"
+    level_sleep: "ReadOnly[LogLevel]"
+    traceback_min_level: "ReadOnly[LogLevel]"
+    install_default_handler: "ReadOnly[bool]"
 
 
 class RetryKwargs[R](
@@ -84,7 +90,7 @@ class RetryWithExecutorKwargs[R](
 ):
     """Keyword arguments accepted by :func:`~fastretry._decorators.retry_async.retry_async`."""
 
-    executor: Executor | UnsetType
+    executor: "Executor | UnsetType"
 
 
 class RetryDefaultsKwargs(

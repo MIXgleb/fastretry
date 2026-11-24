@@ -23,23 +23,29 @@ import dataclasses as dc
 import functools
 import itertools
 import threading
-from collections.abc import (
-    Callable,
-    Iterator,
-    Mapping,
-)
 from typing import (
-    Final,
-    Self,
+    TYPE_CHECKING,
 )
 
 from fastretry._compat.sentinels import (
     UNSET,
     UnsetType,
 )
-from fastretry._utils.stats import (
-    RetryStats,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Callable,
+        Iterator,
+        Mapping,
+    )
+    from typing import (
+        Final,
+        Self,
+    )
+
+    from fastretry._utils.stats import (
+        RetryStats,
+    )
 
 
 @dc.dataclass(slots=True, frozen=True)
@@ -56,23 +62,23 @@ class _CurrentRun:
 
     """
 
-    stats: RetryStats
+    stats: "RetryStats"
     run_id: int
 
 
-_lock: Final[threading.Lock] = threading.Lock()
+_lock: "Final[threading.Lock]" = threading.Lock()
 """Guards the process-wide registry of active runs."""
 
-_run_ids: Final[Iterator[int]] = itertools.count(1)
+_run_ids: "Final[Iterator[int]]" = itertools.count(1)
 """Source of run ids; an id is never reused within a process."""
 
-_current_run: Final[contextvars.ContextVar[_CurrentRun | None]] = contextvars.ContextVar(
+_current_run: "Final[contextvars.ContextVar[_CurrentRun | None]]" = contextvars.ContextVar(
     "retry_current_run",
     default=None,
 )
 """Retry run active in the current context, if any."""
 
-_active_runs: Final[dict[int, RetryStats]] = {}
+_active_runs: "Final[dict[int, RetryStats]]" = {}
 """Statistics of every retry run in progress, keyed by run id."""
 
 
@@ -107,7 +113,7 @@ def _qualname_of(target: object) -> str | None:
     return name if isinstance(name, str) else None
 
 
-def _resolve_fname(target: str | Callable[..., object]) -> str:
+def _resolve_fname(target: "str | Callable[..., object]") -> str:
     """
     Return the registry key for a qualified name or a decorated callable.
 
@@ -135,7 +141,7 @@ def _resolve_fname(target: str | Callable[..., object]) -> str:
     return name if name is not None else "<anonymous>"
 
 
-def is_retrying(target: str | Callable[..., object] | UnsetType = UNSET) -> bool:
+def is_retrying(target: "str | Callable[..., object] | UnsetType" = UNSET) -> bool:
     """
     Check whether a retry loop is active.
 
@@ -166,7 +172,7 @@ def is_retrying(target: str | Callable[..., object] | UnsetType = UNSET) -> bool
         return any(stats.attempt.fname == fname for stats in _active_runs.values())
 
 
-def get_current_stats() -> RetryStats | None:
+def get_current_stats() -> "RetryStats | None":
     """
     Return the statistics of the retry loop active in the current context.
 
@@ -206,7 +212,7 @@ def get_current_run_id() -> int | None:
     return None if run is None else run.run_id
 
 
-def get_stats_for(target: str | Callable[..., object]) -> Mapping[int, RetryStats]:
+def get_stats_for(target: "str | Callable[..., object]") -> "Mapping[int, RetryStats]":
     """
     Return active retry runs of a callable.
 
@@ -243,7 +249,7 @@ def get_stats_for(target: str | Callable[..., object]) -> Mapping[int, RetryStat
         }
 
 
-def get_stats_by_run_id(run_id: int) -> RetryStats | None:
+def get_stats_by_run_id(run_id: int) -> "RetryStats | None":
     """
     Return retry stats for a specific run id.
 
@@ -264,7 +270,7 @@ def get_stats_by_run_id(run_id: int) -> RetryStats | None:
         return _active_runs.get(run_id)
 
 
-def get_active_runs() -> Mapping[int, RetryStats]:
+def get_active_runs() -> "Mapping[int, RetryStats]":
     """
     Return every retry run active in the process.
 
@@ -311,13 +317,13 @@ class RetryContext:
 
     def __init__(
         self,
-        stats: RetryStats,
+        stats: "RetryStats",
     ) -> None:
         self._stats = stats
         self._previous: _CurrentRun | None = None
         self._run_id = 0  # replaced by __enter__, 0 is never handed out
 
-    def __enter__(self) -> Self:
+    def __enter__(self) -> "Self":
         with _lock:
             self._run_id = next(_run_ids)
             _active_runs[self._run_id] = self._stats

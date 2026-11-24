@@ -90,6 +90,10 @@ ignore = [
 ]
 
 
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**.py" = [
     "import-private-name",

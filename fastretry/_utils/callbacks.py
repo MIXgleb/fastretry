@@ -7,26 +7,33 @@ provided.
 """
 
 import dataclasses as dc
-from collections.abc import (
-    Callable,
-)
 from typing import (
-    Final,
-    ReadOnly,
+    TYPE_CHECKING,
 )
 
-from fastretry._compat.aliases import (
-    CoroType,
-)
 from fastretry._compat.nodes import (
     TypedDict,
 )
 from fastretry._compat.sentinels import (
     UnsetType,
 )
-from fastretry._utils.stats import (
-    RetryStats,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Callable,
+    )
+    from typing import (
+        Final,
+        ReadOnly,
+    )
+
+    from fastretry._compat.aliases import (
+        CoroType,
+    )
+    from fastretry._utils.stats import (
+        RetryStats,
+    )
+
 
 type CallbackType = Callable[[RetryStats], CoroType[None] | None]
 """
@@ -36,7 +43,7 @@ Receives the current :class:`~fastretry.callbacks.RetryStats` and returns
 either nothing or a coroutine, in which case it is awaited.
 """
 
-CALLBACK_NAMES: Final[frozenset[str]] = frozenset(
+CALLBACK_NAMES: "Final[frozenset[str]]" = frozenset(
     {
         "on_success",
         "on_retry",
@@ -45,7 +52,7 @@ CALLBACK_NAMES: Final[frozenset[str]] = frozenset(
 )
 """Every callback name accepted in a :class:`RetryCallbacks` mapping."""
 
-_PRIMITIVE_TYPES: Final[tuple[type, ...]] = (
+_PRIMITIVE_TYPES: "Final[tuple[type, ...]]" = (
     int,
     float,
     complex,
@@ -77,9 +84,9 @@ class RetryCallbacks(TypedDict, total=False):
 
     """
 
-    on_success: ReadOnly[CallbackType | None]
-    on_retry: ReadOnly[CallbackType | None]
-    on_failure: ReadOnly[CallbackType | None]
+    on_success: "ReadOnly[CallbackType | None]"
+    on_retry: "ReadOnly[CallbackType | None]"
+    on_failure: "ReadOnly[CallbackType | None]"
 
 
 @dc.dataclass(slots=True, frozen=True)
@@ -101,12 +108,12 @@ class ResolvedRetryCallbacks:
 
     """
 
-    on_success: CallbackType
-    on_retry: CallbackType
-    on_failure: CallbackType
+    on_success: "CallbackType"
+    on_retry: "CallbackType"
+    on_failure: "CallbackType"
 
 
-def default_on_success(stats: RetryStats) -> None:
+def default_on_success(stats: "RetryStats") -> None:
     """
     Log the successful attempt.
 
@@ -133,7 +140,7 @@ def default_on_success(stats: RetryStats) -> None:
     )
 
 
-def default_on_retry(stats: RetryStats) -> None:
+def default_on_retry(stats: "RetryStats") -> None:
     """
     Log the failed attempt and, when a delay is scheduled, the sleep.
 
@@ -162,7 +169,7 @@ def default_on_retry(stats: RetryStats) -> None:
         )
 
 
-def default_on_failure(stats: RetryStats) -> None:
+def default_on_failure(stats: "RetryStats") -> None:
     """
     Log the final failure.
 
@@ -188,5 +195,5 @@ def default_on_failure(stats: RetryStats) -> None:
     )
 
 
-def noop_callback(stats: RetryStats) -> None:
+def noop_callback(stats: "RetryStats") -> None:
     """No-op callback used when a callback is disabled."""

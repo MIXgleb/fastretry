@@ -2,15 +2,21 @@
 
 import math
 import random
-from collections.abc import (
-    Callable,
-)
 from typing import (
-    Final,
-    Literal,
+    TYPE_CHECKING,
     NamedTuple,
     assert_never,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Callable,
+    )
+    from typing import (
+        Final,
+        Literal,
+    )
+
 
 type WaitCallable = Callable[[int, float | None], float]
 """
@@ -42,7 +48,7 @@ Randomization applied to the computed delay.
   concurrent callers; falls back to ``"full"`` when there is no previous delay.
 """
 
-JITTER_STRATEGIES: Final[frozenset[str]] = frozenset(
+JITTER_STRATEGIES: "Final[frozenset[str]]" = frozenset(
     {
         "full",
         "equal",
@@ -110,8 +116,8 @@ class DelayCalculator:
     def __init__(
         self,
         *,
-        delay: Delay,
-        jitter: JitterStrategy,
+        delay: "Delay",
+        jitter: "JitterStrategy",
     ) -> None:
         self._delay = delay
         self._jitter: JitterStrategy = jitter

@@ -1,11 +1,16 @@
 """Sentinel type and value for "no value provided"."""
 
 from typing import (
-    Final,
-    Literal,
+    TYPE_CHECKING,
     final,
     override,
 )
+
+if TYPE_CHECKING:
+    from typing import (
+        Final,
+        Literal,
+    )
 
 
 @final
@@ -20,9 +25,9 @@ class UnsetType:
     __slots__ = ()
 
     @override
-    def __repr__(self) -> Literal["<unset>"]:
+    def __repr__(self) -> "Literal['<unset>']":
         return "<unset>"
 
 
-UNSET: Final[UnsetType] = UnsetType()
+UNSET: "Final[UnsetType]" = UnsetType()
 """Singleton instance of :class:`UnsetType`."""

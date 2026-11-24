@@ -3,33 +3,41 @@
 import contextvars
 import dataclasses as dc
 from typing import (
-    Final,
-    Unpack,
+    TYPE_CHECKING,
     final,
 )
 
-from fastretry._compat.aliases import (
-    RetryOnExceptionType,
-)
-from fastretry._compat.types import (
-    DefaultsKwargs,
-)
 from fastretry._utils.callbacks import (
-    CallbackType,
     default_on_failure,
     default_on_retry,
     default_on_success,
 )
-from fastretry._utils.delays import (
-    Delay,
-    JitterStrategy,
-)
 from fastretry._utils.logs import (
     LogLevel,
 )
-from fastretry._utils.shared_loop import (
-    AsyncCallbackMode,
-)
+
+if TYPE_CHECKING:
+    from typing import (
+        Final,
+        Unpack,
+    )
+
+    from fastretry._compat.aliases import (
+        RetryOnExceptionType,
+    )
+    from fastretry._compat.types import (
+        DefaultsKwargs,
+    )
+    from fastretry._utils.callbacks import (
+        CallbackType,
+    )
+    from fastretry._utils.delays import (
+        Delay,
+        JitterStrategy,
+    )
+    from fastretry._utils.shared_loop import (
+        AsyncCallbackMode,
+    )
 
 
 @dc.dataclass(slots=True)
@@ -92,34 +100,34 @@ class Defaults:
 
     # --- retry options (per-decorator, with global defaults) ---
     attempts: int = 1
-    delay: Delay = 0
+    delay: "Delay" = 0
     disable_logging: bool = False
     disable_warnings: bool = False
-    on_success: CallbackType | None = default_on_success
-    on_retry: CallbackType | None = default_on_retry
-    on_failure: CallbackType | None = default_on_failure
-    retry_on: RetryOnExceptionType = Exception
-    no_retry_on: RetryOnExceptionType = ()
+    on_success: "CallbackType | None" = default_on_success
+    on_retry: "CallbackType | None" = default_on_retry
+    on_failure: "CallbackType | None" = default_on_failure
+    retry_on: "RetryOnExceptionType" = Exception
+    no_retry_on: "RetryOnExceptionType" = ()
 
     # --- global options (application-wide) ---
-    jitter_for_exponential: JitterStrategy = "none"
-    jitter_for_fixed: JitterStrategy = "none"
-    async_callback_mode: AsyncCallbackMode = "thread_per_call"
+    jitter_for_exponential: "JitterStrategy" = "none"
+    jitter_for_fixed: "JitterStrategy" = "none"
+    async_callback_mode: "AsyncCallbackMode" = "thread_per_call"
     unwrap_single_exception: bool = False
 
     # --- logging ---
-    level_success: LogLevel = LogLevel.OFF
-    level_retry: LogLevel = LogLevel.WARNING
-    level_failure: LogLevel = LogLevel.ERROR
-    level_sleep: LogLevel = LogLevel.OFF
+    level_success: "LogLevel" = LogLevel.OFF
+    level_retry: "LogLevel" = LogLevel.WARNING
+    level_failure: "LogLevel" = LogLevel.ERROR
+    level_sleep: "LogLevel" = LogLevel.OFF
 
-    traceback_min_level: LogLevel = LogLevel.ERROR
+    traceback_min_level: "LogLevel" = LogLevel.ERROR
     install_default_handler: bool = True
 
     @final
     def set(
         self,
-        **kwargs: Unpack[DefaultsKwargs],
+        **kwargs: "Unpack[DefaultsKwargs]",
     ) -> None:
         """
         Set one or more defaults by name.
@@ -148,7 +156,7 @@ class Defaults:
             setattr(self, f.name, getattr(fresh, f.name))
 
 
-global_defaults: Final[Defaults] = Defaults()
+global_defaults: "Final[Defaults]" = Defaults()
 """Process-wide defaults, set by ``config.retry`` and ``config.logging``."""
 
 context_defaults: contextvars.ContextVar[Defaults | None] = contextvars.ContextVar(
@@ -158,7 +166,7 @@ context_defaults: contextvars.ContextVar[Defaults | None] = contextvars.ContextV
 """Per-context defaults set by ``config.context``; ``None`` outside of the block."""
 
 
-def get_defaults() -> Defaults:
+def get_defaults() -> "Defaults":
     """
     Return the effective defaults for the current context.
 

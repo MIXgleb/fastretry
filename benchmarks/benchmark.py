@@ -18,12 +18,8 @@ import asyncio
 import gc
 import sys
 import time
-from collections.abc import (
-    Awaitable,
-    Callable,
-)
 from typing import (
-    Final,
+    TYPE_CHECKING,
 )
 
 from fastretry import (
@@ -31,16 +27,26 @@ from fastretry import (
     retry_async,
 )
 
-_ITERATIONS: Final[int] = 20_000
+if TYPE_CHECKING:
+    from collections.abc import (
+        Awaitable,
+        Callable,
+    )
+    from typing import (
+        Final,
+    )
+
+
+_ITERATIONS: "Final[int]" = 20_000
 """Calls per sample."""
 
-_REPEAT: Final[int] = 5
+_REPEAT: "Final[int]" = 5
 """Samples per case; the best sample is reported."""
 
-_EXECUTOR_ITERATIONS: Final[int] = 1_000
+_EXECUTOR_ITERATIONS: "Final[int]" = 1_000
 """Awaits per sample for the executor case, which is orders of magnitude slower."""
 
-_ATTEMPTS: Final[int] = 3
+_ATTEMPTS: "Final[int]" = 3
 """Attempts configured for every library, so the wrappers are comparable."""
 
 _fastretry_calls: list[int] = [0]
@@ -48,7 +54,7 @@ _fastretry_calls: list[int] = [0]
 
 
 def measure(
-    func: Callable[..., object],
+    func: "Callable[..., object]",
     *,
     iterations: int = _ITERATIONS,
 ) -> float:
@@ -85,7 +91,7 @@ def measure(
 
 
 async def measure_async(
-    func: Callable[..., Awaitable[object]],
+    func: "Callable[..., Awaitable[object]]",
     *,
     iterations: int = _ITERATIONS,
 ) -> float:
@@ -158,7 +164,7 @@ def fastretry_sync_in_executor() -> int:
     return 1
 
 
-def _tenacity_cases() -> dict[str, Callable[..., object]]:
+def _tenacity_cases() -> "dict[str, Callable[..., object]]":
     """
     Build the tenacity cases, if tenacity is installed.
 
@@ -185,7 +191,7 @@ def _tenacity_cases() -> dict[str, Callable[..., object]]:
     return {"tenacity, success": tenacity_success}
 
 
-def _backoff_cases() -> dict[str, Callable[..., object]]:
+def _backoff_cases() -> "dict[str, Callable[..., object]]":
     """
     Build the backoff cases, if backoff is installed.
 

@@ -27,58 +27,64 @@ from pathlib import (
     Path,
 )
 from typing import (
-    Final,
+    TYPE_CHECKING,
 )
 
-_GIT: Final[str] = "git"
+if TYPE_CHECKING:
+    from typing import (
+        Final,
+    )
+
+
+_GIT: "Final[str]" = "git"
 """Git executable, looked up on ``PATH``."""
 
-_BOM_UTF8: Final[bytes] = codecs.BOM_UTF8
+_BOM_UTF8: "Final[bytes]" = codecs.BOM_UTF8
 """Byte order mark of UTF-8, which must not be present in a text file."""
 
-_BOM_UTF16: Final[tuple[bytes, ...]] = (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)
+_BOM_UTF16: "Final[tuple[bytes, ...]]" = (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)
 """Byte order marks of UTF-16, which is converted to UTF-8."""
 
-_BINARY_MARKER: Final[bytes] = b"\x00"
+_BINARY_MARKER: "Final[bytes]" = b"\x00"
 """Byte that marks a file as binary."""
 
-_CRLF: Final[str] = "\r\n"
+_CRLF: "Final[str]" = "\r\n"
 """Windows line ending."""
 
-_CR: Final[str] = "\r"
+_CR: "Final[str]" = "\r"
 """Line ending of classic Mac OS, which is normalized like the others."""
 
-_LF: Final[str] = "\n"
+_LF: "Final[str]" = "\n"
 """Line ending used by every file except the CRLF ones."""
 
-_UTF8: Final[str] = "utf-8"
+_UTF8: "Final[str]" = "utf-8"
 """Encoding every text file must use."""
 
-_UTF16: Final[str] = "utf-16"
+_UTF16: "Final[str]" = "utf-16"
 """Encoding that is decoded and rewritten as UTF-8."""
 
-_BOM_UTF8_NAME: Final[str] = "utf-8 with BOM"
+_BOM_UTF8_NAME: "Final[str]" = "utf-8 with BOM"
 """Name of the problem reported for a file that starts with a UTF-8 BOM."""
 
-_CRLF_EOL: Final[str] = "crlf"
+_CRLF_EOL: "Final[str]" = "crlf"
 """Expected line ending of a file that ``.gitattributes`` marks as CRLF."""
 
-_LF_EOL: Final[str] = "lf"
+_LF_EOL: "Final[str]" = "lf"
 """Expected line ending of a file that ``.gitattributes`` marks as LF."""
 
-_GIT_ATTRIBUTES_EOL: Final[str] = "eol"
+_GIT_ATTRIBUTES_EOL: "Final[str]" = "eol"
 """Git attribute that declares the expected line ending."""
 
-_DESCRIPTION: Final[str] = "Check and normalize the encoding of every file tracked by Git."
+_DESCRIPTION: "Final[str]" = "Check and normalize the encoding of every file tracked by Git."
 """One-line description shown by ``--help``."""
 
-_EXIT_SUCCESS: Final[int] = 0
+_EXIT_SUCCESS: "Final[int]" = 0
 """Exit code returned when the working tree is normalized."""
 
-_EXIT_FAILURE: Final[int] = 1
+_EXIT_FAILURE: "Final[int]" = 1
 """Exit code returned when the working tree is not normalized."""
 
-_EXIT_ERROR: Final[int] = 2
+_EXIT_ERROR: "Final[int]" = 2
 """Exit code returned when Git or the file system failed."""
 
 
@@ -100,7 +106,7 @@ class EncodingChecker:
         "paths",
     )
 
-    def __init__(  # ruff: ignore[undocumented-public-init]
+    def __init__(
         self,
         *,
         args: argparse.Namespace,

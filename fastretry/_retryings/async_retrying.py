@@ -5,17 +5,11 @@ import contextvars
 import functools
 import inspect
 import time
-from collections.abc import (
-    Callable,
-)
 from typing import (
+    TYPE_CHECKING,
     override,
 )
 
-from fastretry._compat.aliases import (
-    Coro,
-    WrappedCoro,
-)
 from fastretry._compat.functions import (
     is_coroutine_function,
 )
@@ -25,22 +19,32 @@ from fastretry._compat.sentinels import (
 from fastretry._retryings.base_retrying import (
     BaseRetrying,
 )
-from fastretry._utils.callbacks import (
-    CallbackType,
-)
 from fastretry._utils.introspection import (
     RetryContext,
 )
-from fastretry._utils.stats import (
-    RetryStats,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Callable,
+    )
+
+    from fastretry._compat.aliases import (
+        Coro,
+        WrappedCoro,
+    )
+    from fastretry._utils.callbacks import (
+        CallbackType,
+    )
+    from fastretry._utils.stats import (
+        RetryStats,
+    )
 
 
 class AsyncRetrying[**P, R](
     BaseRetrying[
         R,
-        Callable[P, R] | Callable[P, Coro[R]],
-        Callable[P, WrappedCoro[R]],
+        "Callable[P, R] | Callable[P, Coro[R]]",
+        "Callable[P, WrappedCoro[R]]",
     ],
 ):
     """
@@ -62,8 +66,8 @@ class AsyncRetrying[**P, R](
     @override
     def wraps(
         self,
-        func: Callable[P, R] | Callable[P, Coro[R]],
-    ) -> Callable[P, WrappedCoro[R]]:
+        func: "Callable[P, R] | Callable[P, Coro[R]]",
+    ) -> "Callable[P, WrappedCoro[R]]":
         on_success = self.callbacks.on_success
         on_retry = self.callbacks.on_retry
         on_failure = self.callbacks.on_failure
@@ -79,7 +83,7 @@ class AsyncRetrying[**P, R](
         )
 
         @functools.wraps(func)
-        async def async_wrapper(*args: P.args, **kwargs: P.kwargs) -> R | UnsetType:
+        async def async_wrapper(*args: P.args, **kwargs: P.kwargs) -> "R | UnsetType":
             stats = self._stats.for_call(
                 args=args,
                 kwargs=kwargs,
@@ -122,7 +126,7 @@ class AsyncRetrying[**P, R](
     async def _sleep(
         self,
         *,
-        stats: RetryStats,
+        stats: "RetryStats",
     ) -> None:
         stats_attempt = stats.attempt
 
@@ -135,8 +139,8 @@ class AsyncRetrying[**P, R](
     async def _call_callback(
         self,
         *,
-        callback: CallbackType,
-        stats: RetryStats,
+        callback: "CallbackType",
+        stats: "RetryStats",
     ) -> None:
         result = callback(stats)
 
@@ -147,8 +151,8 @@ class AsyncRetrying[**P, R](
     async def _safe_call_callback(
         self,
         *,
-        callback: CallbackType,
-        stats: RetryStats,
+        callback: "CallbackType",
+        stats: "RetryStats",
     ) -> None:
         try:
             await self._call_callback(callback=callback, stats=stats)
@@ -162,7 +166,7 @@ class AsyncRetrying[**P, R](
 
     async def _run_sync_in_executor(
         self,
-        func: Callable[P, R],
+        func: "Callable[P, R]",
         /,
         *args: P.args,
         **kwargs: P.kwargs,

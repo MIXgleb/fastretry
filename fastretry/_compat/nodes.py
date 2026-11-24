@@ -1,6 +1,9 @@
 """Version-gated imports for typing constructs."""
 
-__all__ = ("TypedDict", "is_typeddict")
+__all__ = (
+    "TypedDict",
+    "is_typeddict",
+)
 
 import sys
 

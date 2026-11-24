@@ -6,26 +6,12 @@ from abc import (
     ABC,
     abstractmethod,
 )
-from collections.abc import (
-    Callable,
-    Mapping,
-)
-from concurrent.futures import (
-    Executor,
-)
 from typing import (
     TYPE_CHECKING,
-    ClassVar,
-    Final,
-    Self,
     final,
     override,
 )
 
-from fastretry._compat.aliases import (
-    Coro,
-    RetryOnExceptionType,
-)
 from fastretry._compat.sentinels import (
     UNSET,
     UnsetType,
@@ -34,16 +20,12 @@ from fastretry._configs.defaults import (
     get_defaults,
 )
 from fastretry._utils.callbacks import (
-    CallbackType,
     ResolvedRetryCallbacks,
-    RetryCallbacks,
     noop_callback,
 )
 from fastretry._utils.delays import (
-    Delay,
     DelayCalculator,
     ExponentialDelay,
-    JitterStrategy,
 )
 from fastretry._utils.logs import (
     Log,
@@ -64,6 +46,31 @@ from fastretry._utils.warnings import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import (
+        Callable,
+        Mapping,
+    )
+    from concurrent.futures import (
+        Executor,
+    )
+    from typing import (
+        ClassVar,
+        Final,
+        Self,
+    )
+
+    from fastretry._compat.aliases import (
+        Coro,
+        RetryOnExceptionType,
+    )
+    from fastretry._utils.callbacks import (
+        CallbackType,
+        RetryCallbacks,
+    )
+    from fastretry._utils.delays import (
+        Delay,
+        JitterStrategy,
+    )
     from fastretry._utils.logs import (
         LogLevel,
     )
@@ -74,8 +81,8 @@ if TYPE_CHECKING:
 
 class BaseRetrying[
     R,
-    Wrapped: Callable[..., object],
-    Wrapper: Callable[..., object | UnsetType],
+    Wrapped: "Callable[..., object]",
+    Wrapper: "Callable[..., object | UnsetType]",
 ](ABC):
     """Base class for retry strategy implementations."""
 
@@ -106,7 +113,7 @@ class BaseRetrying[
         "return_default_value",
     )
 
-    wrapper_kind: ClassVar[str] = "base"
+    wrapper_kind: "ClassVar[str]" = "base"
 
     @override
     def __init_subclass__(cls) -> None:
@@ -128,16 +135,16 @@ class BaseRetrying[
     def __init__(  # ruff: ignore[too-many-arguments]
         self,
         *,
-        attempts: int | UnsetType = UNSET,
-        return_default_value: R | UnsetType = UNSET,
-        delay: Delay | UnsetType = UNSET,
-        jitter: JitterStrategy | UnsetType = UNSET,
-        disable_logging: bool | UnsetType = UNSET,
-        disable_warnings: bool | UnsetType = UNSET,
-        callbacks: RetryCallbacks | UnsetType | None = UNSET,
-        retry_on: RetryOnExceptionType | UnsetType = UNSET,
-        no_retry_on: RetryOnExceptionType | UnsetType = UNSET,
-        executor: Executor | UnsetType = UNSET,
+        attempts: "int | UnsetType" = UNSET,
+        return_default_value: "R | UnsetType" = UNSET,
+        delay: "Delay | UnsetType" = UNSET,
+        jitter: "JitterStrategy | UnsetType" = UNSET,
+        disable_logging: "bool | UnsetType" = UNSET,
+        disable_warnings: "bool | UnsetType" = UNSET,
+        callbacks: "RetryCallbacks | UnsetType | None" = UNSET,
+        retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+        no_retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+        executor: "Executor | UnsetType" = UNSET,
     ) -> None:
         """
         Initialize the retry decorator.
@@ -352,7 +359,7 @@ class BaseRetrying[
 
     @final
     @property
-    def delay(self) -> Delay:
+    def delay(self) -> "Delay":
         """
         Effective delay between attempts.
 
@@ -368,7 +375,7 @@ class BaseRetrying[
 
     @final
     @property
-    def logger_config(self) -> LoggerConfig:
+    def logger_config(self) -> "LoggerConfig":
         """
         Immutable snapshot of the logging configuration.
 
@@ -389,7 +396,7 @@ class BaseRetrying[
         )
 
     @final
-    def copy(self) -> Self:
+    def copy(self) -> "Self":
         """
         Copy this object.
 
@@ -426,8 +433,8 @@ class BaseRetrying[
     def _sleep(
         self,
         *,
-        stats: RetryStats,
-    ) -> Coro[None] | None:
+        stats: "RetryStats",
+    ) -> "Coro[None] | None":
         """
         Sleep between attempts.
 
@@ -443,9 +450,9 @@ class BaseRetrying[
     def _call_callback(
         self,
         *,
-        callback: CallbackType,
-        stats: RetryStats,
-    ) -> Coro[None] | None:
+        callback: "CallbackType",
+        stats: "RetryStats",
+    ) -> "Coro[None] | None":
         """
         Invoke a retry callback.
 
@@ -473,9 +480,9 @@ class BaseRetrying[
     def _safe_call_callback(
         self,
         *,
-        callback: CallbackType,
-        stats: RetryStats,
-    ) -> Coro[None] | None:
+        callback: "CallbackType",
+        stats: "RetryStats",
+    ) -> "Coro[None] | None":
         """
         Invoke a retry callback, swallowing and logging any exception.
 
@@ -500,7 +507,7 @@ class BaseRetrying[
         *,
         operation: str,
         exc: Exception,
-        extra: Mapping[str, object],
+        extra: "Mapping[str, object]",
     ) -> None:
         """
         Log a swallowed exception through the failure logger.
@@ -545,7 +552,7 @@ class BaseRetrying[
     def _prepare_success(  # ruff: ignore[no-self-use]
         self,
         *,
-        stats_attempt: AttemptState,
+        stats_attempt: "AttemptState",
         result: object,
     ) -> None:
         """
@@ -569,7 +576,7 @@ class BaseRetrying[
     def _prepare_retry(
         self,
         *,
-        stats_attempt: AttemptState,
+        stats_attempt: "AttemptState",
         exc: BaseException,
     ) -> None:
         """
@@ -610,7 +617,7 @@ class BaseRetrying[
     def _prepare_failure(
         self,
         *,
-        stats_attempt: AttemptState,
+        stats_attempt: "AttemptState",
     ) -> None:
         """
         Record the final failure in ``stats``.
@@ -630,7 +637,7 @@ class BaseRetrying[
     def _raise_if_needed(
         self,
         *,
-        stats_attempt: AttemptState,
+        stats_attempt: "AttemptState",
     ) -> None:
         """
         Re-raise the failure if re-raising is enabled.
@@ -674,9 +681,9 @@ class BaseRetrying[
     def _derive_jitter(
         self,
         *,
-        jitter: JitterStrategy | UnsetType,
-        delay: Delay,
-    ) -> JitterStrategy:
+        jitter: "JitterStrategy | UnsetType",
+        delay: "Delay",
+    ) -> "JitterStrategy":
         """
         Resolve the jitter strategy.
 
@@ -711,8 +718,8 @@ class BaseRetrying[
     def _resolve_callbacks(
         self,
         *,
-        callbacks: RetryCallbacks | UnsetType | None,
-    ) -> ResolvedRetryCallbacks:
+        callbacks: "RetryCallbacks | UnsetType | None",
+    ) -> "ResolvedRetryCallbacks":
         """
         Resolve the callbacks for a decorator.
 
@@ -761,7 +768,7 @@ class BaseRetrying[
     @staticmethod
     def _resolve[T](
         *,
-        passed: T | UnsetType,
+        passed: "T | UnsetType",
         default: T,
     ) -> T:
         """

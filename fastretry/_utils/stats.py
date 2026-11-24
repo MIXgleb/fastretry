@@ -2,28 +2,34 @@
 
 import dataclasses as dc
 import traceback
-from collections.abc import (
-    Mapping,
-)
-from concurrent.futures import (
-    Executor,
+from typing import (
+    TYPE_CHECKING,
 )
 
 from fastretry._compat.sentinels import (
     UNSET,
     UnsetType,
 )
-from fastretry._utils.delays import (
-    Delay,
-    JitterStrategy,
-)
-from fastretry._utils.logs import (
-    Log,
-    LogLevel,
-)
-from fastretry._utils.shared_loop import (
-    AsyncCallbackMode,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Mapping,
+    )
+    from concurrent.futures import (
+        Executor,
+    )
+
+    from fastretry._utils.delays import (
+        Delay,
+        JitterStrategy,
+    )
+    from fastretry._utils.logs import (
+        Log,
+        LogLevel,
+    )
+    from fastretry._utils.shared_loop import (
+        AsyncCallbackMode,
+    )
 
 
 @dc.dataclass(slots=True, frozen=True)
@@ -60,14 +66,14 @@ class DecoratorOptions:
 
     attempts: int
     return_default_value: object
-    delay: Delay
-    jitter: JitterStrategy
+    delay: "Delay"
+    jitter: "JitterStrategy"
     disable_logging: bool
     disable_warnings: bool
     re_raise_exception: bool
     retry_on: type[BaseException] | tuple[type[BaseException], ...]
     no_retry_on: type[BaseException] | tuple[type[BaseException], ...]
-    executor: Executor | None
+    executor: "Executor | None"
 
 
 @dc.dataclass(slots=True, frozen=True)
@@ -96,13 +102,13 @@ class GlobalOptions:
 
     """
 
-    jitter_for_exponential: JitterStrategy
-    jitter_for_fixed: JitterStrategy
+    jitter_for_exponential: "JitterStrategy"
+    jitter_for_fixed: "JitterStrategy"
 
-    traceback_min_level: LogLevel
+    traceback_min_level: "LogLevel"
     install_default_handler: bool
 
-    async_callback_mode: AsyncCallbackMode
+    async_callback_mode: "AsyncCallbackMode"
     unwrap_single_exception: bool
 
 
@@ -121,7 +127,7 @@ class CallOptions:
     """
 
     args: tuple[object, ...] = ()
-    kwargs: Mapping[str, object] = dc.field(default_factory=dict[str, object])
+    kwargs: "Mapping[str, object]" = dc.field(default_factory=dict[str, object])
 
 
 @dc.dataclass(slots=True)
@@ -178,8 +184,8 @@ class AttemptState:
     attempt_duration: float = 0.0
     attempt_durations: list[float] = dc.field(default_factory=list[float])
     previous_delay: float | None = None
-    computed_delay: float | UnsetType = UNSET
-    result: object | UnsetType = UNSET
+    computed_delay: "float | UnsetType" = UNSET
+    result: "object | UnsetType" = UNSET
     last_exception: BaseException | None = dc.field(default=None, repr=False)
     exceptions: list[BaseException] = dc.field(default_factory=list[BaseException], repr=False)
     retry_aborted: bool = False
@@ -202,7 +208,7 @@ class AttemptState:
 
     def format_exception(
         self,
-        exc: BaseException | UnsetType | None = UNSET,
+        exc: "BaseException | UnsetType | None" = UNSET,
     ) -> str:
         """
         Format a traceback for an exception.
@@ -262,14 +268,14 @@ class RetryStats:
 
     """
 
-    log: Log
-    decorator: DecoratorOptions
-    global_options: GlobalOptions
-    call: CallOptions
-    attempt: AttemptState
+    log: "Log"
+    decorator: "DecoratorOptions"
+    global_options: "GlobalOptions"
+    call: "CallOptions"
+    attempt: "AttemptState"
 
     @property
-    def log_extra(self) -> Mapping[str, object]:
+    def log_extra(self) -> "Mapping[str, object]":
         """
         Structured fields for the ``logging`` ``extra`` argument.
 
@@ -334,7 +340,7 @@ class RetryStats:
         self,
         *,
         args: tuple[object, ...],
-        kwargs: Mapping[str, object],
+        kwargs: "Mapping[str, object]",
         fname: str,
         started_at: float,
     ) -> "RetryStats":
