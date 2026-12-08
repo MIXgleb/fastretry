@@ -5,7 +5,71 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-09
+
+### Added
+
+- Runtime introspection: `is_retrying()`, `get_current_stats()`,
+  `get_current_run_id()`, `get_stats_for()`, `get_stats_by_run_id()` and
+  `get_active_runs()` expose the retry in progress from inside the wrapped
+  callable, from its callbacks and from any other thread or task. Run ids are
+  unique per process and never reused, and the registry entry is removed when
+  the call finishes.
+- `RetryStats.snapshot()` returns a detached copy of a run's state with its
+  own `AttemptState`, so a caller can read several fields that belong to the
+  same moment. Introspection lookups accept a decorated callable, its
+  qualified name, an `asyncio.Task` or a `functools.partial`; the registry
+  still returns live stats, which are read-only by contract.
+- Custom delay: `delay` accepts a callable receiving the attempt index and the
+  previous delay and returning the base delay for that attempt, in addition to
+  a fixed number and `ExponentialDelay`. The result is jittered like any other
+  base delay and must be finite and non-negative; the `WaitCallable` and
+  `Delay` types are exported from `fastretry.delays`.
+- Option validation when a decorator is created: `attempts`,
+  `disable_logging`, `disable_warnings`, `jitter`, `retry_on`, `no_retry_on`,
+  `callbacks` and `executor` are type-checked, and unknown callback names are
+  rejected, so a mistake is reported before the first retry instead of failing
+  inside the retry loop.
+- The values configured through `config.retry(...)`, `config.logging(...)` and
+  `config.context(...)` are validated at the same moment: the jitter defaults,
+  the default callbacks, `async_callback_mode`, `install_default_handler`,
+  `unwrap_single_exception` and the logging levels are checked, and the error
+  names the option that was configured, not the decorator argument that
+  received it.
+- `retry()` and `retry_async()` reject unknown keyword arguments with an
+  actionable message and a suggestion; options that exist only globally point
+  at `config.retry(...)` or `config.logging(...)`.
+- Encoding check: `just encodings` normalizes and `just encodings-check`
+  verifies that every file tracked by Git is UTF-8 without a byte order mark
+  and uses LF line endings, unless `.gitattributes` asks for CRLF (`*.bat`,
+  `*.cmd`). The fixing run strips a UTF-8 BOM and converts UTF-16 to UTF-8;
+  binary files are skipped, and files that are not valid text are reported
+  without being rewritten. Run `just encodings-check` to verify the tree and
+  `just encodings` to normalize it.
+- Option `retry_if`: one predicate on the outcome of an attempt, called as
+  `(result, UNSET)` after a successful call and `(UNSET, exception)` after a
+  failed one. Returning `True` retries the outcome, so retries can be driven by
+  returned values as well as by exceptions. Exceptions rejected by `retry_on`
+  or `no_retry_on` never reach the predicate. A rejected result follows the
+  failure path: `on_retry` runs, and a call whose results are all rejected ends
+  with `on_failure` and the `fastretry.exceptions.RetryIfError` markers, or with
+  `return_default_value` when it is set. Available per decorator and globally
+  through `config.retry(retry_if=...)`.
+- `fastretry.exceptions.RetryIfError` records every attempt that `retry_if`
+  asked to repeat: callbacks see it as `stats.attempt.last_exception`, and it
+  reaches the exception group raised after the last attempt. A marker created
+  for an exception keeps it as `__cause__`, the link `raise ... from exc`
+  creates, while a marker created for a rejected result keeps the value in
+  `result`.
+
+### Changed
+
+- **Breaking:** the built-in logger is renamed from `"retry"` to `"fastretry"`;
+  its name is exported as `fastretry.logging.FASTRETRY_LOGGER_NAME`.
+- The public API is split by feature: `config`, `retry` and `retry_async` are
+  imported from the package root, while callbacks live in
+  `fastretry.callbacks`, delays in `fastretry.delays`, logging types in
+  `fastretry.logging` and runtime introspection in `fastretry.introspection`.
 
 ## [0.7.0] - 2026-11-17
 
