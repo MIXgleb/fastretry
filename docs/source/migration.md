@@ -45,7 +45,8 @@ def fetch() -> bytes: ...
 | `wait=<custom callable>` | `delay=<custom callable>` (different signature, see below) |
 | `retry_if_exception_type(E)` | `retry_on=E` |
 | `retry_if_not_exception_type(E)` | `no_retry_on=E` |
-| `retry=retry_if_result(...)` | not supported yet |
+| `retry=retry_if_result(...)` | `retry_if=<predicate>` — one predicate for both branches, see below |
+| `retry=retry_if_exception(...)` | `retry_if=<predicate>` — one predicate for both branches, see below |
 | `reraise=True` | `config.retry(unwrap_single_exception=True)` for a single failure, see below |
 | `before_sleep=...` | `callbacks={"on_retry": ...}` |
 | `after=...` | `callbacks={"on_success": ..., "on_retry": ..., "on_failure": ...}` |
@@ -59,6 +60,28 @@ and `"decorrelated"`.
 A custom `wait` in tenacity receives a `RetryCallState`; in fastretry the
 callable receives `(retry_index, previous_delay)` and returns the base delay
 for that attempt, with jitter applied on top.
+
+`retry_if` replaces the tenacity `retry_if_*` combinators. It is called with
+`(result, UNSET)` after a successful attempt and `(UNSET, exception)` after a
+failed one, and returns `True` to retry, so one callable covers both branches.
+Type filtering stays declarative through `retry_on` and `no_retry_on`, and the
+predicate is consulted after them:
+
+```python
+def needs_retry(result: object, exception: object) -> bool:
+    return result is None or isinstance(exception, IOError)
+
+
+@retry(attempts=4, retry_on=IOError, retry_if=needs_retry)
+def fetch() -> bytes | None: ...
+```
+
+Tenacity re-raises the last error; fastretry records every outcome the
+predicate retries as `fastretry.exceptions.RetryIfError`. When the attempts are
+exhausted, the group holds those markers — one per attempt, whether it raised or
+returned a rejected result. A marker created for an exception is chained to it
+through `__cause__`, so `marker.exception` and the cause chain give the error
+tenacity would have raised.
 
 There is no need for a separate decorator for coroutine functions: `retry`
 handles both kinds of callables and awaits coroutine functions directly.
@@ -188,10 +211,11 @@ config.retry(attempts=3, delay=1.0)
 
 ### Only attempts and delay
 
-There is no deadline, no total time budget, no result predicate and no custom
-wait callable yet; retries stop when `attempts` is exhausted. These features are
-planned, but not implemented: the current release has no equivalent of `stop`,
-`wait`, `retry_if_result` or `before_sleep` from `tenacity`.
+There is no deadline, no total time budget and no custom wait callable yet;
+retries stop when `attempts` is exhausted. These features are planned, but not
+implemented: the current release has no equivalent of `stop` or `wait` from
+`tenacity`. Result predicates are covered by `retry_if`, and `before_sleep` by
+the `on_retry` callback.
 
 ### Callbacks instead of hooks
 

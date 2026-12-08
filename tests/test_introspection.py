@@ -64,6 +64,7 @@ def _make_stats(fname: str = "fn") -> RetryStats:
             re_raise_exception=True,
             retry_on=(Exception,),
             no_retry_on=(),
+            retry_if=None,
             executor=None,
         ),
         global_options=GlobalOptions(

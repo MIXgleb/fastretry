@@ -94,8 +94,13 @@ class SyncRetrying[**P, R](
                         self._sleep(stats=stats)
                     else:
                         self._prepare_success(stats_attempt=stats_attempt, result=result)
-                        self._safe_call_callback(callback=on_success, stats=stats)
-                        return result
+
+                        if stats_attempt.last_exception is None:
+                            self._safe_call_callback(callback=on_success, stats=stats)
+                            return result
+
+                        self._safe_call_callback(callback=on_retry, stats=stats)
+                        self._sleep(stats=stats)
 
                 self._prepare_failure(stats_attempt=stats_attempt)
                 self._safe_call_callback(callback=on_failure, stats=stats)

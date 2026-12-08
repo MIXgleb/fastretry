@@ -45,6 +45,7 @@ def test_retry_kwargs_inherits_options() -> None:
         "disable_warnings",
         "retry_on",
         "no_retry_on",
+        "retry_if",
         "callbacks",
     })
 
@@ -59,6 +60,7 @@ def test_retry_with_executor_kwargs_inherits_options() -> None:
         "disable_warnings",
         "retry_on",
         "no_retry_on",
+        "retry_if",
         "callbacks",
         "executor",
     })
@@ -72,6 +74,7 @@ def test_retry_defaults_kwargs_keys() -> None:
         "disable_warnings",
         "retry_on",
         "no_retry_on",
+        "retry_if",
         "unwrap_single_exception",
         "on_success",
         "on_retry",
@@ -101,6 +104,7 @@ def test_defaults_kwargs_combines() -> None:
         "disable_warnings",
         "retry_on",
         "no_retry_on",
+        "retry_if",
         "unwrap_single_exception",
         "on_success",
         "on_retry",
@@ -127,6 +131,7 @@ def test_retry_options_all_keys_readonly() -> None:
         "disable_warnings",
         "retry_on",
         "no_retry_on",
+        "retry_if",
         "callbacks",
     })
 
@@ -139,6 +144,7 @@ def test_retry_default_options_all_keys_readonly() -> None:
         "disable_warnings",
         "retry_on",
         "no_retry_on",
+        "retry_if",
         "unwrap_single_exception",
         "on_success",
         "on_retry",

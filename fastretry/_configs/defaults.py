@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     )
 
     from fastretry._compat.aliases import (
+        RetryIfType,
         RetryOnExceptionType,
     )
     from fastretry._compat.types import (
@@ -68,6 +69,10 @@ class Defaults:
         Exception types that trigger a retry, ``Exception`` by default.
     no_retry_on : RetryOnExceptionType
         Exception types that are never retried, ``()`` by default.
+    retry_if : RetryIfType[object] | None
+        Predicate deciding whether an attempt must be retried, called with the
+        result of a successful attempt and the exception of a failed one;
+        ``None`` by default.
     jitter_for_exponential : JitterStrategy
         Jitter strategy used when the delay is an
         :class:`~fastretry.delays.ExponentialDelay`, ``"none"`` by default.
@@ -108,6 +113,7 @@ class Defaults:
     on_failure: "CallbackType | None" = default_on_failure
     retry_on: "RetryOnExceptionType" = Exception
     no_retry_on: "RetryOnExceptionType" = ()
+    retry_if: "RetryIfType[object] | None" = None
 
     # --- global options (application-wide) ---
     jitter_for_exponential: "JitterStrategy" = "none"

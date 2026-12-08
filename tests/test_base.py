@@ -324,6 +324,11 @@ def test_return_default_value_is_not_checked_at_runtime() -> None:
             "no_retry_on must be an exception class",
         ),
         (
+            {"retry_if": 42},
+            TypeError,
+            "retry_if must be callable or None",
+        ),
+        (
             {"executor": "pool"},
             TypeError,
             "executor must be a concurrent.futures.Executor",

@@ -77,6 +77,11 @@ class _RetryNamespace:
         no_retry_on : type[BaseException] | tuple[type[BaseException], ...], ``optional``
             Exception types that are never retried, even if they match
             ``retry_on``. Takes precedence. Defaults to ``()``.
+        retry_if : Callable[[object | UnsetType, BaseException | UnsetType], bool] | None
+            Default predicate deciding whether an attempt must be retried,
+            called with the outcome of the attempt: ``(UNSET, exception)``
+            after a failed one and ``(result, UNSET)`` after a successful one.
+            Defaults to ``None`` (no predicate).
         unwrap_single_exception : bool, ``optional``
             Re-raise the single collected exception as is instead of
             wrapping it in an exception group. When two or more exceptions

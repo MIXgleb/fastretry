@@ -32,6 +32,7 @@ def _make_stats(attempt: AttemptState, attempts: int = 3) -> RetryStats:
             re_raise_exception=True,
             retry_on=(Exception,),
             no_retry_on=(),
+            retry_if=None,
             executor=None,
         ),
         global_options=GlobalOptions(
@@ -58,6 +59,7 @@ def test_decorator_fields() -> None:
         re_raise_exception=True,
         retry_on=(Exception,),
         no_retry_on=(),
+        retry_if=None,
         executor=None,
     )
     assert opts.attempts == 3
@@ -76,6 +78,7 @@ def test_decorator_frozen() -> None:
         re_raise_exception=True,
         retry_on=(Exception,),
         no_retry_on=(),
+        retry_if=None,
         executor=None,
     )
 

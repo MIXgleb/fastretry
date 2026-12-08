@@ -11,6 +11,9 @@ from typing import (
     TYPE_CHECKING,
 )
 
+from fastretry._compat.exceptions import (
+    RetryIfError,
+)
 from fastretry._compat.nodes import (
     TypedDict,
 )
@@ -142,7 +145,7 @@ def default_on_success(stats: "RetryStats") -> None:
 
 def default_on_retry(stats: "RetryStats") -> None:
     """
-    Log the failed attempt and, when a delay is scheduled, the sleep.
+    Log the retried attempt and, when a delay is scheduled, the sleep.
 
     Parameters
     ----------
@@ -151,12 +154,18 @@ def default_on_retry(stats: "RetryStats") -> None:
 
     """
     stats_attempt = stats.attempt
+    last_exception = stats_attempt.last_exception
+
+    if isinstance(last_exception, RetryIfError) and last_exception.is_result_rejection:
+        message = "Result rejected by retry_if. Try %d of %d."
+    else:
+        message = "Error executing the function. Try %d of %d."
 
     stats.log.record(
         log_kind="retry",
-        message="Error executing the function. Try %d of %d.",
+        message=message,
         args=(stats_attempt.retry_index, stats.decorator.attempts),
-        last_exception=stats_attempt.last_exception,
+        last_exception=last_exception,
         extra=stats.log_extra,
     )
 

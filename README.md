@@ -91,6 +91,7 @@ All options are optional and fall back to global defaults.
 | `return_default_value` | Value returned on failure instead of raising. |
 | `retry_on` | Exception types that trigger a retry. Default: `Exception`. |
 | `no_retry_on` | Exception types that are never retried. Takes precedence. |
+| `retry_if` | Predicate on the outcome — `(result, exception)` — that decides whether an attempt is retried. |
 | `callbacks` | Lifecycle callbacks: `on_success`, `on_retry`, `on_failure`. |
 | `disable_logging` | Disable all logging. |
 | `disable_warnings` | Disable all warnings. |
@@ -163,6 +164,41 @@ def fetch() -> bytes: ...
 @retry(attempts=3, no_retry_on=ValueError)
 def fetch() -> bytes: ...
 ```
+
+### Retry on a result or an exception
+
+`retry_if` receives the outcome of every attempt: `(result, UNSET)` after a
+successful call and `(UNSET, exception)` after a failed one. Return `True` to
+make another attempt, so one predicate covers both branches:
+
+```python
+from fastretry import retry
+
+
+@retry(attempts=5, delay=1.0, retry_if=lambda result, _exception: result is None)
+def poll_status() -> str | None: ...
+
+
+@retry(attempts=3, retry_if=lambda _result, exception: isinstance(exception, TimeoutError))
+def fetch() -> bytes: ...
+```
+
+`UNSET` is the sentinel used for the argument that does not apply to the
+outcome, so test the branch you care about — `result is None` or
+`isinstance(exception, BaseException)` — instead of comparing with `None`.
+Exceptions that `retry_on` or `no_retry_on` reject never reach the predicate.
+A rejected result follows the same path as a failed attempt: the wrapper calls
+`on_retry`, and when the last attempt rejects its result too, `on_failure` runs
+and the wrapper raises the `RetryIfError` marker — or the group of them — unless
+`return_default_value` is set.
+
+Every attempt the predicate retries is recorded as a
+`fastretry.exceptions.RetryIfError`, which callbacks and logs see as
+`stats.attempt.last_exception`. A marker describing an exception keeps that
+exception as `__cause__` — the link `raise ... from exc` creates — so the
+original traceback survives and the final exception group holds one marker per
+attempt. A marker describing a rejected result keeps the value in `.result`
+instead, so `on_retry` can inspect what was rejected.
 
 ### Callbacks
 

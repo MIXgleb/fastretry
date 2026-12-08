@@ -13,6 +13,7 @@ from fastretry._compat.sentinels import (
 
 if TYPE_CHECKING:
     from collections.abc import (
+        Callable,
         Mapping,
     )
     from concurrent.futures import (
@@ -58,6 +59,9 @@ class DecoratorOptions:
     no_retry_on : type[BaseException] | tuple[type[BaseException], ...]
         Exception types that are never retried, even if they match
         ``retry_on``. Takes precedence.
+    retry_if : RetryIfType | None
+        Predicate deciding whether an attempt must be retried, called with the
+        returned value and the raised exception, one of them being ``UNSET``.
     executor : Executor | None
         Executor used to run sync functions in an async context.
         Only relevant for :class:`~fastretry._retryings.async_retrying.AsyncRetrying`.
@@ -73,6 +77,7 @@ class DecoratorOptions:
     re_raise_exception: bool
     retry_on: type[BaseException] | tuple[type[BaseException], ...]
     no_retry_on: type[BaseException] | tuple[type[BaseException], ...]
+    retry_if: "Callable[..., bool] | None"
     executor: "Executor | None"
 
 
@@ -158,21 +163,27 @@ class AttemptState:
         Delay used on the previous attempt, or ``None`` on the first retry.
         Used by the ``"decorrelated"`` jitter strategy.
     computed_delay : float | UnsetType
-        Delay computed for the upcoming attempt, or ``UNSET`` if not yet
-        computed.
+        Delay computed for the upcoming attempt, or ``UNSET`` when no attempt
+        follows: the outcome was accepted, or the retry was aborted or
+        exhausted.
     result : object | UnsetType
-        Result of the successful call, or ``UNSET`` if the call has not
-        succeeded.
+        Result of the most recent successful attempt, accepted or rejected by
+        ``retry_if``, or ``UNSET`` if no attempt has succeeded yet.
     last_exception : BaseException | None
-        Exception from the most recent attempt, or ``None`` if no attempt
-        has failed yet.
+        Recorded failure of the most recent attempt: the exception raised by
+        the callable, or a
+        :class:`~fastretry.exceptions.RetryIfError` when ``retry_if``
+        asked to repeat the outcome. ``None`` when the most recent attempt
+        returned an accepted result, which is how the wrapper tells an accepted
+        outcome from one that must be retried.
     exceptions : list[BaseException]
-        All exceptions raised across attempts, in order. Empty until the
-        first failure.
+        All recorded failures, in order: exceptions raised across attempts and
+        ``RetryIfError`` objects describing the outcomes ``retry_if`` asked to
+        repeat. Empty until the first failure.
     retry_aborted : bool
         ``True`` when the retry loop was aborted before exhausting all
-        attempts, because the caught exception did not match ``retry_on``
-        or matched ``no_retry_on``.
+        attempts, because the caught exception did not match ``retry_on``,
+        matched ``no_retry_on``, or was rejected by ``retry_if``.
 
     """
 

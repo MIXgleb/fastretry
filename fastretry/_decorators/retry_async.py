@@ -49,6 +49,7 @@ if TYPE_CHECKING:
     from fastretry._compat.aliases import (
         Coro,
         CoroType,
+        RetryIfType,
         RetryOnExceptionType,
         WrappedCoro,
     )
@@ -124,6 +125,7 @@ def retry_async[D](
     disable_warnings: "bool | UnsetType" = UNSET,
     retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
     no_retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    retry_if: "RetryIfType[object] | UnsetType | None" = UNSET,
     callbacks: "RetryCallbacks | UnsetType | None" = UNSET,
     executor: "Executor | UnsetType" = UNSET,
 ) -> "_RetryAsyncDecoratorWithDefault[D]": ...
@@ -140,6 +142,7 @@ def retry_async(
     disable_warnings: "bool | UnsetType" = UNSET,
     retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
     no_retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    retry_if: "RetryIfType[object] | UnsetType | None" = UNSET,
     callbacks: "RetryCallbacks | UnsetType | None" = UNSET,
     executor: "Executor | UnsetType" = UNSET,
 ) -> "_RetryAsyncDecorator": ...
@@ -219,6 +222,13 @@ def retry_async[**P, R](
     no_retry_on : type[BaseException] | tuple[type[BaseException], ...], ``optional``
         Exception types that are never retried, even if they match
         ``retry_on``. Takes precedence. Defaults to ``()``.
+    retry_if : Callable[[R | UnsetType, BaseException | UnsetType], bool], ``optional``
+        Predicate deciding whether an attempt must be retried, same as in
+        :func:`~fastretry.retry`. It receives the outcome of the attempt:
+        ``(UNSET, exception)`` after a failed one and ``(result, UNSET)``
+        after a successful one. Every outcome it retries is recorded as a
+        :class:`~fastretry.exceptions.RetryIfError`. Defaults to ``None``
+        (no predicate).
     callbacks : RetryCallbacks | None, ``optional``
         Mapping of retry lifecycle callbacks, same as in
         :func:`~fastretry.retry`.

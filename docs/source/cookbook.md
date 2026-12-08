@@ -160,6 +160,50 @@ def bump_counter(connection: sqlite3.Connection, key: str) -> None:
         raise DatabaseBusy from exc
 ```
 
+## Polling until a result is acceptable
+
+Some calls succeed but return a value that is not usable yet: an empty page, a
+placeholder, a status that has not settled. `retry_if` decides on the outcome,
+so the same decorator waits for a good result without raising:
+
+```python
+from fastretry import retry
+
+
+@retry(attempts=10, delay=0.5, retry_if=lambda result, _exception: result is None)
+def poll_job_status(job_id: str) -> str | None:
+    return jobs.get(job_id).status
+
+
+status = poll_job_status("job-42")  # str | None
+```
+
+The predicate receives `(result, UNSET)` after a successful call and
+`(UNSET, exception)` after a failed one, so one function can cover both
+branches — here a `None` result is retried and so is a timeout:
+
+```python
+def needs_retry(result: object, exception: object) -> bool:
+    return result is None or isinstance(exception, TimeoutError)
+
+
+@retry(attempts=5, delay=0.5, retry_on=TimeoutError, retry_if=needs_retry)
+def poll_job_status(job_id: str) -> str | None: ...
+```
+
+Exceptions rejected by `retry_on` or `no_retry_on` never reach the predicate.
+A rejected result is handled like a failed attempt: `on_retry` runs, and when
+the last attempt rejects its result too, `on_failure` runs and the wrapper
+raises the `RetryIfError` marker (or the group of markers) — set
+`return_default_value` to get a value back instead. Combine the predicate with
+`on_retry` to observe the values that were rejected.
+
+Both branches leave a `RetryIfError` in the stats, so `on_retry` sees it as
+`stats.attempt.last_exception`: a rejected value is in `.result`, a retried
+exception is in `.exception` and stays chained through `__cause__`. When the
+last attempt raises, the exception group holds those markers, which puts the
+original error one cause hop away.
+
 ## A fallback instead of an exception
 
 When a missing value is acceptable, `return_default_value` turns the failure

@@ -7,6 +7,7 @@ from typing import (
 if TYPE_CHECKING:
     import types
     from collections.abc import (
+        Callable,
         Coroutine,
     )
 
@@ -32,3 +33,13 @@ set.
 
 type RetryOnExceptionType = type[BaseException] | tuple[type[BaseException], ...]
 """Exception type, or a tuple of them, accepted by ``retry_on`` and ``no_retry_on``."""
+
+type RetryIfType[R] = Callable[[R | UnsetType, BaseException | UnsetType], bool]
+"""
+Predicate deciding whether an attempt must be retried, called with the outcome.
+
+The first argument is the value returned by the call and the second one is the
+exception it raised; exactly one of them is set, the other one is ``UNSET``,
+because nothing is known about the branch that did not happen. Return ``True``
+to make another attempt and ``False`` to accept the outcome.
+"""
