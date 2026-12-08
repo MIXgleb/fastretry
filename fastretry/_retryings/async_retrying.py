@@ -109,8 +109,13 @@ class AsyncRetrying[**P, R](
                         await self._sleep(stats=stats)
                     else:
                         self._prepare_success(stats_attempt=stats_attempt, result=result)
-                        await self._safe_call_callback(callback=on_success, stats=stats)
-                        return result
+
+                        if stats_attempt.last_exception is None:
+                            await self._safe_call_callback(callback=on_success, stats=stats)
+                            return result
+
+                        await self._safe_call_callback(callback=on_retry, stats=stats)
+                        await self._sleep(stats=stats)
 
                 self._prepare_failure(stats_attempt=stats_attempt)
                 await self._safe_call_callback(callback=on_failure, stats=stats)

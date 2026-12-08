@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     )
 
     from fastretry._compat.aliases import (
+        RetryIfType,
         RetryOnExceptionType,
     )
     from fastretry._compat.sentinels import (
@@ -47,6 +48,7 @@ class _RetryOptions[R](TypedDict, total=False):
     disable_warnings: "ReadOnly[bool | UnsetType]"
     retry_on: "ReadOnly[RetryOnExceptionType | UnsetType]"
     no_retry_on: "ReadOnly[RetryOnExceptionType | UnsetType]"
+    retry_if: "ReadOnly[RetryIfType[R] | UnsetType | None]"
     callbacks: "ReadOnly[RetryCallbacks | UnsetType | None]"
 
 
@@ -57,6 +59,7 @@ class _RetryDefaultOptions(TypedDict, total=False):
     disable_warnings: "ReadOnly[bool]"
     retry_on: "ReadOnly[RetryOnExceptionType]"
     no_retry_on: "ReadOnly[RetryOnExceptionType]"
+    retry_if: "ReadOnly[RetryIfType[object] | None]"
     unwrap_single_exception: "ReadOnly[bool]"
     on_success: "ReadOnly[CallbackType | None]"
     on_retry: "ReadOnly[CallbackType | None]"

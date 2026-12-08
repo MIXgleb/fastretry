@@ -15,6 +15,12 @@ from unittest.mock import (
 
 import pytest
 
+from fastretry._compat.exceptions import (
+    RetryIfError,
+)
+from fastretry._compat.sentinels import (
+    UnsetType,
+)
 from fastretry._configs.config import (
     config,
 )
@@ -524,3 +530,232 @@ def test_attempt_durations_on_failure() -> None:
     assert count == 2
     assert current == last
     assert current >= 0
+
+
+def test_retry_if_retries_rejected_result() -> None:
+    calls: list[int] = []
+    retried: list[int] = []
+
+    def on_retry(stats: RetryStats) -> None:
+        retried.append(stats.attempt.retry_index)
+
+    @retry(
+        attempts=3,
+        delay=0,
+        retry_if=lambda result, _exc: result is None,
+        callbacks={"on_retry": on_retry},
+    )
+    def fn() -> str | None:
+        calls.append(1)
+        return None if len(calls) < 3 else "done"
+
+    assert fn() == "done"
+    assert len(calls) == 3
+    assert retried == [1, 2]
+
+
+def test_retry_if_receives_unset_on_success() -> None:
+    seen: list[tuple[object, object]] = []
+
+    def predicate(result: object, exc: object) -> bool:
+        seen.append((result, exc))
+        return False
+
+    @retry(attempts=2, delay=0, retry_if=predicate)
+    def fn() -> str:
+        return "value"
+
+    assert fn() == "value"
+    assert len(seen) == 1
+    result, exc = seen[0]
+    assert result == "value"
+    assert isinstance(exc, UnsetType)
+
+
+def test_retry_if_receives_the_exception_on_failure() -> None:
+    seen: list[object] = []
+
+    def predicate(_result: object, exc: object) -> bool:
+        seen.append(exc)
+        return False
+
+    @retry(attempts=2, delay=0, retry_if=predicate)
+    def fn() -> NoReturn:
+        msg = "boom"
+        raise ValueError(msg)
+
+    with pytest.RaisesGroup(ValueError):
+        fn()
+
+    assert len(seen) == 1
+    assert isinstance(seen[0], ValueError)
+
+
+def test_retry_if_raises_the_markers_when_every_result_is_rejected() -> None:
+    calls: list[int] = []
+
+    @retry(attempts=2, delay=0, retry_if=lambda _result, _exc: True)
+    def fn() -> int:
+        calls.append(1)
+        return len(calls)
+
+    with pytest.RaisesGroup(RetryIfError, RetryIfError) as exc_info:
+        fn()
+
+    assert len(calls) == 2
+
+    for index, item in enumerate(exc_info.value.exceptions, start=1):
+        assert item.is_result_rejection is True
+        assert item.result == index
+        assert item.__cause__ is None
+
+
+def test_retry_if_returns_default_value_when_every_result_is_rejected() -> None:
+    @retry(attempts=2, delay=0, retry_if=lambda _result, _exc: True, return_default_value=-1)
+    def fn() -> int:
+        return 0
+
+    assert fn() == -1
+
+
+def test_retry_if_aborts_retries_on_exception() -> None:
+    calls: list[int] = []
+
+    @retry(attempts=5, delay=0, retry_if=lambda _result, _exc: False)
+    def fn() -> NoReturn:
+        calls.append(1)
+        raise ValueError
+
+    with pytest.RaisesGroup(ValueError):
+        fn()
+
+    assert len(calls) == 1
+
+
+def test_retry_if_keeps_retrying_exceptions() -> None:
+    calls: list[int] = []
+
+    @retry(attempts=3, delay=0, retry_if=lambda _result, _exc: True)
+    def fn() -> NoReturn:
+        calls.append(1)
+        raise ValueError
+
+    with pytest.RaisesGroup(RetryIfError, RetryIfError, RetryIfError) as exc_info:
+        fn()
+
+    assert len(calls) == 3
+
+    for item in exc_info.value.exceptions:
+        assert isinstance(item.exception, ValueError)
+        assert item.__cause__ is item.exception
+
+
+def test_retry_if_is_not_called_for_a_rejected_exception_type() -> None:
+    predicate = MagicMock(return_value=True)
+
+    @retry(attempts=3, delay=0, retry_on=TypeError, retry_if=predicate)
+    def fn() -> NoReturn:
+        raise ValueError
+
+    with pytest.RaisesGroup(ValueError):
+        fn()
+
+    predicate.assert_not_called()
+
+
+def test_retry_if_rejected_result_on_the_last_attempt_is_reported() -> None:
+    calls: list[int] = []
+    invoked: list[str] = []
+
+    @retry(
+        attempts=2,
+        delay=0,
+        retry_if=lambda _result, _exc: True,
+        callbacks={
+            "on_success": lambda _stats: invoked.append("success"),
+            "on_retry": lambda _stats: invoked.append("retry"),
+            "on_failure": lambda _stats: invoked.append("failure"),
+        },
+    )
+    def fn() -> int:
+        calls.append(1)
+        return len(calls)
+
+    with pytest.RaisesGroup(RetryIfError, RetryIfError):
+        fn()
+
+    assert len(calls) == 2
+    assert invoked == ["retry", "retry", "failure"]
+
+
+def test_retry_if_accepted_result_clears_the_previous_rejection() -> None:
+    calls: list[int] = []
+    seen: list[tuple[int, object]] = []
+
+    def on_success(stats: RetryStats) -> None:
+        seen.append((stats.attempt.retry_index, stats.attempt.last_exception))
+
+    @retry(
+        attempts=3,
+        delay=0,
+        retry_if=lambda result, _exc: result is None,
+        callbacks={"on_success": on_success},
+    )
+    def fn() -> str | None:
+        calls.append(1)
+        return None if len(calls) < 2 else "done"
+
+    assert fn() == "done"
+    assert len(calls) == 2
+    assert seen == [(2, None)]
+
+
+def test_retry_if_records_the_rejected_result() -> None:
+    calls: list[int] = []
+    rejected: list[object] = []
+
+    def on_retry(stats: RetryStats) -> None:
+        rejected.append(stats.attempt.last_exception)
+
+    @retry(
+        attempts=2,
+        delay=0,
+        retry_if=lambda result, _exc: result is None,
+        callbacks={"on_retry": on_retry},
+    )
+    def fn() -> str | None:
+        calls.append(1)
+        return None if len(calls) < 2 else "done"
+
+    assert fn() == "done"
+    assert len(rejected) == 1
+
+    marker = rejected[0]
+    assert isinstance(marker, RetryIfError)
+    assert marker.is_result_rejection is True
+    assert marker.result is None
+
+
+def test_retry_if_none_disables_global_default() -> None:
+    config.retry(retry_if=lambda _result, _exc: True)
+    calls: list[int] = []
+
+    @retry(attempts=2, delay=0)
+    def inherited() -> int:
+        calls.append(1)
+        return len(calls)
+
+    with pytest.RaisesGroup(RetryIfError, RetryIfError):
+        inherited()
+
+    assert len(calls) == 2
+
+    calls.clear()
+
+    @retry(attempts=2, delay=0, retry_if=None)
+    def disabled() -> int:
+        calls.append(1)
+        return len(calls)
+
+    assert disabled() == 1
+    assert len(calls) == 1

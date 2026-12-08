@@ -10,6 +10,9 @@ from unittest.mock import (
 
 import pytest
 
+from fastretry._compat.exceptions import (
+    RetryIfError,
+)
 from fastretry._compat.sentinels import (
     UNSET,
     UnsetType,
@@ -70,6 +73,7 @@ def stats_factory() -> _STATS_FACTORY_TYPE:
                 re_raise_exception=True,
                 retry_on=(Exception,),
                 no_retry_on=(),
+                retry_if=None,
                 executor=None,
             ),
             global_options=GlobalOptions(
@@ -163,6 +167,20 @@ def test_retry_no_exception(stats_factory: _STATS_FACTORY_TYPE) -> None:
     stats = stats_factory(last_exception=None)
     default_on_retry(stats)
     assert stats.log.record.call_args.kwargs["last_exception"] is None
+
+
+def test_retry_rejected_result(stats_factory: _STATS_FACTORY_TYPE) -> None:
+    stats = stats_factory(last_exception=RetryIfError(result=None))
+    default_on_retry(stats)
+    call_kwargs = stats.log.record.call_args.kwargs
+    assert "retry_if" in call_kwargs["message"]
+
+
+def test_retry_retried_exception(stats_factory: _STATS_FACTORY_TYPE) -> None:
+    stats = stats_factory(last_exception=RetryIfError(exc=ValueError("boom")))
+    default_on_retry(stats)
+    call_kwargs = stats.log.record.call_args.kwargs
+    assert "Error executing the function" in call_kwargs["message"]
 
 
 @pytest.mark.parametrize(

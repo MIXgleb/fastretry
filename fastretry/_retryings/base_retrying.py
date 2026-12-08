@@ -12,6 +12,9 @@ from typing import (
     override,
 )
 
+from fastretry._compat.exceptions import (
+    RetryIfError,
+)
 from fastretry._compat.sentinels import (
     UNSET,
     UnsetType,
@@ -61,6 +64,7 @@ if TYPE_CHECKING:
 
     from fastretry._compat.aliases import (
         Coro,
+        RetryIfType,
         RetryOnExceptionType,
     )
     from fastretry._utils.callbacks import (
@@ -109,6 +113,7 @@ class BaseRetrying[
         "executor",
         "jitter",
         "no_retry_on",
+        "retry_if",
         "retry_on",
         "return_default_value",
     )
@@ -144,6 +149,7 @@ class BaseRetrying[
         callbacks: "RetryCallbacks | UnsetType | None" = UNSET,
         retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
         no_retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+        retry_if: "RetryIfType[R] | UnsetType | None" = UNSET,
         executor: "Executor | UnsetType" = UNSET,
     ) -> None:
         """
@@ -183,6 +189,12 @@ class BaseRetrying[
             Exception types that are never retried, even if they match
             ``retry_on``. Takes precedence. When omitted, the global default
             is used (``()``).
+        retry_if : Callable[[R | UnsetType, BaseException | UnsetType], bool] | None, ``optional``
+            Predicate deciding whether an attempt must be retried, called with
+            the outcome of the attempt: ``retry_if(result, UNSET)`` after a
+            successful call and ``retry_if(UNSET, exc)`` after a failed one.
+            Return ``True`` to retry. When omitted, the global default is used
+            (``None``: no predicate).
         executor : Executor | UnsetType, ``optional``
             Executor used to run sync functions in an async context.
             Only relevant for :class:`~fastretry._retryings.async_retrying.AsyncRetrying`.
@@ -227,6 +239,10 @@ class BaseRetrying[
         self.no_retry_on: Final[RetryOnExceptionType] = self._resolve(
             passed=no_retry_on,
             default=self._effective_defaults.no_retry_on,
+        )
+        self.retry_if: Final[RetryIfType[R] | None] = self._resolve(
+            passed=retry_if,
+            default=self._effective_defaults.retry_if,
         )
         self.executor: Final[Executor | None] = self._resolve(
             passed=executor,
@@ -277,6 +293,7 @@ class BaseRetrying[
                     re_raise_exception=self._re_raise_exception,
                     retry_on=self.retry_on,
                     no_retry_on=self.no_retry_on,
+                    retry_if=self.retry_if,
                     executor=self.executor,
                 ),
                 callbacks=callbacks,
@@ -329,6 +346,7 @@ class BaseRetrying[
             f"disable_warnings={self.disable_warnings!r},\n\t"
             f"retry_on={self.retry_on!r},\n\t"
             f"no_retry_on={self.no_retry_on!r},\n\t"
+            f"retry_if={self.retry_if!r},\n\t"
             f"unwrap_single_exception={self._unwrap_single_exception!r},\n\t"
             f"level_success={self._level_success!r},\n\t"
             f"level_retry={self._level_retry!r},\n\t"
@@ -549,28 +567,56 @@ class BaseRetrying[
             )
 
     @final
-    def _prepare_success(  # ruff: ignore[no-self-use]
+    def _prepare_success(
         self,
         *,
         stats_attempt: "AttemptState",
-        result: object,
+        result: "R",
     ) -> None:
         """
         Record a successful attempt in ``stats``.
+
+        When a ``retry_if`` predicate rejects the result, the attempt is
+        recorded through :meth:`_prepare_retry` with a
+        :class:`~fastretry.exceptions.RetryIfError`, so the wrapper sees the
+        rejection as ``last_exception`` and repeats the attempt instead of
+        returning the result.
 
         Parameters
         ----------
         stats_attempt : AttemptState
             Per-attempt state.
-        result : object
+        result : R
             Result returned by the wrapped function.
+
+        Notes
+        -----
+        ``last_exception`` is cleared first: the current attempt raised
+        nothing, so a marker left over from a rejected result must not be
+        attributed to it. The wrapper reads ``last_exception is None`` as
+        "the result was accepted".
 
         """
         now = time.monotonic()
         stats_attempt.result = result
+        stats_attempt.last_exception = None
         stats_attempt.attempt_duration = now - stats_attempt.attempt_started_at
         stats_attempt.attempt_durations.append(stats_attempt.attempt_duration)
         stats_attempt.total_elapsed = now - stats_attempt.started_at
+
+        if self.retry_if is not None and self.retry_if(result, UNSET):
+            self._prepare_retry(
+                stats_attempt=stats_attempt,
+                exc=RetryIfError(result=result),
+            )
+            return
+
+        stats_attempt.previous_delay = (
+            None
+            if isinstance(stats_attempt.computed_delay, UnsetType)
+            else stats_attempt.computed_delay
+        )
+        stats_attempt.computed_delay = UNSET
 
     @final
     def _prepare_retry(
@@ -580,19 +626,19 @@ class BaseRetrying[
         exc: BaseException,
     ) -> None:
         """
-        Record a failed attempt in ``stats``.
+        Record an attempt that must be retried in ``stats``.
 
         Parameters
         ----------
         stats_attempt : AttemptState
             Per-attempt state.
         exc : BaseException
-            Exception raised by the wrapped function.
+            Exception raised by the wrapped function, or the ``RetryIfError``
+            describing a rejected result.
 
         """
         now = time.monotonic()
-        stats_attempt.last_exception = exc
-        stats_attempt.exceptions.append(exc)
+        recorded = exc
         stats_attempt.attempt_duration = now - stats_attempt.attempt_started_at
         stats_attempt.attempt_durations.append(stats_attempt.attempt_duration)
         stats_attempt.total_elapsed = now - stats_attempt.started_at
@@ -603,15 +649,59 @@ class BaseRetrying[
         )
         stats_attempt.computed_delay = UNSET
 
-        if isinstance(exc, self.no_retry_on) or not isinstance(exc, self.retry_on):
-            stats_attempt.retry_aborted = True
-            return
+        if not isinstance(exc, RetryIfError):
+            if self._should_abort_retry(exc=exc):
+                stats_attempt.retry_aborted = True
+                stats_attempt.last_exception = recorded
+                stats_attempt.exceptions.append(recorded)
+                return
+
+            if self.retry_if is not None:
+                recorded = RetryIfError(exc=exc)
+
+        stats_attempt.last_exception = recorded
+        stats_attempt.exceptions.append(recorded)
 
         if stats_attempt.retry_index < self.attempts:
             stats_attempt.computed_delay = self._delay_calculator.compute(
                 retry_index=stats_attempt.retry_index,
                 previous_delay=stats_attempt.previous_delay,
             )
+
+    @final
+    def _should_abort_retry(
+        self,
+        *,
+        exc: BaseException,
+    ) -> bool:
+        """
+        Decide whether an exception must stop the retry loop.
+
+        Parameters
+        ----------
+        exc : BaseException
+            Exception raised by the wrapped function.
+
+        Returns
+        -------
+        bool
+            ``True`` when the attempt must not be retried: the exception does
+            not match ``retry_on``, matches ``no_retry_on``, or the
+            ``retry_if`` predicate rejected it. ``False`` otherwise.
+
+        Notes
+        -----
+        The type filters run first, so ``retry_if`` never sees an exception
+        that ``retry_on`` or ``no_retry_on`` already rejected. A
+        :class:`~fastretry.exceptions.RetryIfError` never reaches this method:
+        :meth:`_prepare_retry` treats such a marker as an outcome the predicate
+        already asked to repeat.
+
+        """
+        if isinstance(exc, self.no_retry_on) or not isinstance(exc, self.retry_on):
+            return True
+
+        return self.retry_if is not None and not self.retry_if(UNSET, exc)
 
     @final
     def _prepare_failure(

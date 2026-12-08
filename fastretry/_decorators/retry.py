@@ -50,6 +50,7 @@ if TYPE_CHECKING:
     from fastretry._compat.aliases import (
         Coro,
         CoroType,
+        RetryIfType,
         RetryOnExceptionType,
         WrappedCoro,
     )
@@ -116,6 +117,7 @@ def retry[D](
     disable_warnings: "bool | UnsetType" = UNSET,
     retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
     no_retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    retry_if: "RetryIfType[object] | UnsetType | None" = UNSET,
     callbacks: "RetryCallbacks | UnsetType | None" = UNSET,
 ) -> "_RetryDecoratorWithDefault[D]": ...
 
@@ -131,6 +133,7 @@ def retry(
     disable_warnings: "bool | UnsetType" = UNSET,
     retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
     no_retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    retry_if: "RetryIfType[object] | UnsetType | None" = UNSET,
     callbacks: "RetryCallbacks | UnsetType | None" = UNSET,
 ) -> "_RetryDecorator": ...
 
@@ -191,6 +194,12 @@ def retry[**P, R](
     no_retry_on : type[BaseException] | tuple[type[BaseException], ...], ``optional``
         Exception types that are never retried, even if they match
         ``retry_on``. Takes precedence. Defaults to ``()``.
+    retry_if : Callable[[R | UnsetType, BaseException | UnsetType], bool], ``optional``
+        Predicate deciding whether an attempt must be retried. It is called
+        with the outcome of the attempt: ``(UNSET, exception)`` after a failed
+        attempt and ``(result, UNSET)`` after a successful one, so one
+        predicate covers both branches. Return ``True`` to retry and ``False``
+        to accept the outcome. Defaults to ``None`` (no predicate).
     callbacks : RetryCallbacks | None, ``optional``
         Mapping of retry lifecycle callbacks. Keys are ``"on_retry"``,
         ``"on_success"``, and ``"on_failure"``; each value is a callable
@@ -310,6 +319,32 @@ def retry[**P, R](
         end up in the caught set, prefer ``except* BaseException`` — it
         catches both :exc:`ExceptionGroup` and
         :exc:`BaseExceptionGroup`.
+
+    **Result-based retries**
+
+    ``retry_if`` receives the outcome of every attempt, so retries can be
+    driven by returned values as well as by exceptions::
+
+        @retry(attempts=3, delay=0.5, retry_if=lambda result, exc: result is None)
+        def poll() -> bytes | None: ...
+
+    When the predicate accepts a result, the wrapper returns it and calls
+    ``on_success``. When the predicate rejects it, the attempt is handled
+    exactly like a failed one: the wrapper calls ``on_retry``, sleeps when
+    another attempt follows and calls the function again. If the last attempt
+    rejects its result too, ``on_failure`` runs and the wrapper raises one
+    :class:`~fastretry.exceptions.RetryIfError` per attempt — or
+    ``return_default_value`` when it is set.
+
+    On the exception branch the predicate is consulted only after ``retry_on``
+    and ``no_retry_on`` accepted the exception, so those options keep their
+    precedence.
+
+    Every attempt retried by the predicate is recorded as a
+    :class:`~fastretry.exceptions.RetryIfError`, which callbacks and logs see
+    as ``stats.attempt.last_exception``. A marker describing an exception is
+    chained to it through ``__cause__``, so the exception group raised after
+    the last attempt keeps the original traceback.
 
     **Type checking of ``return_default_value``**
 

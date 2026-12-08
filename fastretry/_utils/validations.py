@@ -70,6 +70,7 @@ RETRY_OPTIONS: "Final[frozenset[str]]" = frozenset(
         "disable_warnings",
         "jitter",
         "no_retry_on",
+        "retry_if",
         "retry_on",
         "return_default_value",
     },
@@ -260,6 +261,9 @@ class OptionsValidator:
                 "retry_on": options.retry_on,
                 "no_retry_on": options.no_retry_on,
             },
+        )
+        self._validate_callables(
+            values={"retry_if": options.retry_if},
         )
         self._validate_callbacks(callbacks=callbacks)
         self._validate_executor(executor=options.executor)

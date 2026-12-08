@@ -17,6 +17,9 @@ from unittest.mock import (
 
 import pytest
 
+from fastretry._compat.exceptions import (
+    RetryIfError,
+)
 from fastretry._configs.config import (
     config,
 )
@@ -305,3 +308,75 @@ async def test_attempt_durations_are_recorded() -> None:
 
     assert seen[0][0] == 1
     assert seen[0][1] >= 0
+
+
+async def test_retry_if_retries_rejected_result() -> None:
+    calls: list[int] = []
+
+    @retry(attempts=3, delay=0, retry_if=lambda result, _exc: result is None)
+    async def fn() -> str | None:
+        calls.append(1)
+        return None if len(calls) < 3 else "done"
+
+    assert await fn() == "done"
+    assert len(calls) == 3
+
+
+async def test_retry_if_aborts_retries_on_exception() -> None:
+    calls: list[int] = []
+
+    @retry(attempts=5, delay=0, retry_if=lambda _result, _exc: False)
+    async def fn() -> NoReturn:
+        calls.append(1)
+        raise ValueError
+
+    with pytest.RaisesGroup(ValueError):
+        await fn()
+
+    assert len(calls) == 1
+
+
+async def test_retry_if_raises_the_markers_when_every_result_is_rejected() -> None:
+    calls: list[int] = []
+
+    @retry(attempts=2, delay=0, retry_if=lambda _result, _exc: True)
+    async def fn() -> int:
+        calls.append(1)
+        return len(calls)
+
+    with pytest.RaisesGroup(RetryIfError, RetryIfError):
+        await fn()
+
+    assert len(calls) == 2
+
+
+async def test_retry_if_returns_default_value_when_every_result_is_rejected() -> None:
+    @retry(attempts=2, delay=0, retry_if=lambda _result, _exc: True, return_default_value=-1)
+    async def fn() -> int:
+        return 0
+
+    assert await fn() == -1
+
+
+async def test_retry_if_reports_rejected_results() -> None:
+    calls: list[int] = []
+    retried: list[int] = []
+    succeeded: list[int] = []
+
+    @retry(
+        attempts=3,
+        delay=0,
+        retry_if=lambda result, _exc: result is None,
+        callbacks={
+            "on_retry": lambda stats: retried.append(stats.attempt.retry_index),
+            "on_success": lambda stats: succeeded.append(stats.attempt.retry_index),
+        },
+    )
+    async def fn() -> str | None:
+        calls.append(1)
+        return None if len(calls) < 3 else "done"
+
+    assert await fn() == "done"
+    assert len(calls) == 3
+    assert retried == [1, 2]
+    assert succeeded == [3]

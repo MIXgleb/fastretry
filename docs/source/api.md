@@ -34,6 +34,15 @@ See {doc}`cookbook` for examples.
    :show-inheritance:
 ```
 
+## Exceptions
+
+```{eval-rst}
+.. automodule:: fastretry.exceptions
+   :members:
+   :imported-members:
+   :show-inheritance:
+```
+
 ## Callbacks
 
 ```{eval-rst}
