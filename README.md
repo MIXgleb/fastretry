@@ -253,6 +253,107 @@ lazily and recreated in a `fork()`ed child. Configure them only if you
 understand these trade-offs; sync callbacks are the simplest way to avoid
 the cost entirely.
 
+## Groups of functions
+
+`retry_group` runs several callables with one set of retry options and tells
+you which outcome belongs to which callable. Every task is wrapped by its own
+retry loop, so attempts, delays, `retry_if`, callbacks and logging work per
+task:
+
+```python
+from fastretry import retry_group
+
+
+def fetch_profile() -> dict[str, str]: ...
+
+
+def fetch_flags() -> dict[str, bool]: ...
+
+
+group = retry_group(fetch_profile, fetch_flags, attempts=3, delay=0.5)
+
+result = group.run()
+
+if result:
+    profile = result.results["fetch_profile"]
+    flags = result.results["fetch_flags"]
+else:
+    print(f"{result.failed} failed: {result.error!r}")
+```
+
+A task is either a callable that is invoked without arguments, a tuple with the
+callable and the positional arguments it is invoked with, or `task(...)`, which
+also takes keyword arguments. The forms can be mixed, and one callable can be
+run several times, each copy with its own retry loop:
+
+```python
+from fastretry.groups import task
+
+group = retry_group((fetch, "profile"), task(fetch, key="flags"), attempts=3)
+
+result = group.run()
+
+assert list(result.results) == ["fetch", "fetch#2"]
+```
+
+`run()` is the only entry point, and whether it must be awaited depends on the
+tasks: a group of plain callables is read at once, while a group with at least
+one coroutine function is awaited with `await group.run()`. The plain callables
+of such a group run in the event loop's executor, so they never block the loop
+and overlap with the coroutine tasks:
+
+```python
+async def fetch_avatar() -> bytes: ...
+
+
+def warm_cache() -> None: ...
+
+
+group = retry_group(fetch_profile_async, fetch_avatar, warm_cache, attempts=3)
+
+result = await group.run()
+```
+
+The coroutine tasks start together by default. Pass `concurrency="sequential"`
+to `run()` to await the tasks one after another instead, for example to respect
+a rate limit:
+
+```python
+result = await group.run(concurrency="sequential")
+```
+
+By default the first failure stops the group: tasks that have not started yet
+are skipped, running coroutine tasks are cancelled, and `result.failed` names
+the task that broke the run. Pass `on_error="collect"` to run everything
+and collect every outcome instead, the way `asyncio.gather` reports them:
+
+```python
+result = group.run(on_error="collect")
+
+for name, outcome in result.results.items():
+    if isinstance(outcome, BaseException):
+        print(f"{name} failed: {outcome!r}")
+```
+
+`RetryGroupResult` exposes `ok`, `results`, `errors`, `failed` and `error`;
+the object is truthy only when every task succeeded, and
+`result.raise_for_error()` re-raises the first failure. Tasks are keyed by
+their qualified names, so a callable passed twice is reported as `name`,
+`name#2` and so on; a `functools.partial` takes the name of the callable it
+wraps. Control-flow exceptions (`KeyboardInterrupt`, `SystemExit`,
+`asyncio.CancelledError`) are never collected: they abort the group and reach
+the caller.
+
+One group class covers both cases, so `group.run()` and `await group.run()` both
+type-check: the `await` is needed only when a task is a coroutine function. The
+tasks of such a group start when their run is awaited, so a result that is never
+awaited stays empty and Python reports its coroutine as never awaited. The result
+and the task helper live in `fastretry.groups`:
+
+```python
+from fastretry.groups import RetryGroupResult, task
+```
+
 ## Configuration
 
 Global defaults apply to all subsequently created decorators.

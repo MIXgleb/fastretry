@@ -443,6 +443,91 @@ The registry is cleaned up when the call finishes, including on failure, and
 the context view is per task and per thread, so concurrent `asyncio` tasks do
 not see each other's stats.
 
+## Several calls as one unit
+
+A page needs three remote values that are fetched independently. Instead of
+wrapping every function separately and calling them in turn, build one group:
+every task gets the same retry options, and the result tells you which value
+belongs to which function.
+
+```python
+from fastretry import retry_group
+
+
+async def fetch_profile() -> dict[str, str]: ...
+
+
+async def fetch_flags() -> dict[str, bool]: ...
+
+
+async def fetch_avatar() -> bytes: ...
+
+
+group = retry_group(fetch_profile, fetch_flags, fetch_avatar, attempts=3, delay=0.5)
+
+result = await group.run()
+
+if result:
+    profile = result.results["fetch_profile"]
+    flags = result.results["fetch_flags"]
+    avatar = result.results["fetch_avatar"]
+else:
+    print(f"{result.failed} failed: {result.error!r}")
+```
+
+The coroutine tasks start together, so three slow endpoints take about as long
+as the slowest one. Pass `concurrency="sequential"` to `run()` when they must
+not overlap, for example to respect a rate limit.
+
+A single coroutine function makes the whole group awaitable, even when it also
+holds plain callables: those run in the event loop's executor, so a blocking
+client does not stop the other tasks. A group of plain callables needs no
+`await` — its result is ready at once:
+
+```python
+from fastretry import retry_group
+
+
+def warm_cache() -> None: ...
+
+
+group = retry_group(fetch_profile, warm_cache, attempts=3)
+
+result = await group.run()
+```
+
+When a partial answer is still useful, `on_error="collect"` runs every task to
+completion and keeps every outcome. A task can also be a tuple with the
+positional arguments it is invoked with, or `task(...)`, which takes keywords
+as well, so one callable can be fetched with different parameters:
+
+```python
+from fastretry import retry_group
+from fastretry.groups import task
+
+
+def fetch(key: str, *, cached: bool = False) -> str: ...
+
+
+group = retry_group((fetch, "profile"), task(fetch, key="flags", cached=True), attempts=3)
+
+result = group.run(on_error="collect")
+
+for name, outcome in result.results.items():
+    if isinstance(outcome, BaseException):
+        print(f"{name} failed: {outcome!r}")
+
+profile = result.results["fetch"]
+flags = result.results["fetch#2"]
+```
+
+A task fails the way a single retried call fails, so its outcome is the
+exception group holding every attempt — unwrap it with `pytest.RaisesGroup` in
+tests, or pass `return_default_value` when a placeholder is acceptable.
+Control flow is never collected: `KeyboardInterrupt` and
+`asyncio.CancelledError` stop the whole group and reach the caller, so
+cancelling an HTTP request also cancels the tasks it started.
+
 ## Tests
 
 Two knobs keep tests fast and quiet: `config.reset()` after each test and

@@ -61,7 +61,7 @@ if TYPE_CHECKING:
     )
 
 
-RETRY_OPTIONS: "Final[frozenset[str]]" = frozenset(
+_RETRY_OPTIONS: "Final[frozenset[str]]" = frozenset(
     {
         "attempts",
         "callbacks",
@@ -80,10 +80,10 @@ Options accepted by both :func:`~fastretry.retry` and
 :func:`~fastretry.retry_async`.
 """
 
-RETRY_ASYNC_OPTIONS: "Final[frozenset[str]]" = RETRY_OPTIONS | {"executor"}
+_RETRY_ASYNC_OPTIONS: "Final[frozenset[str]]" = _RETRY_OPTIONS | {"executor"}
 """Options accepted by :func:`~fastretry.retry_async`."""
 
-GLOBAL_RETRY_OPTIONS: "Final[frozenset[str]]" = frozenset(
+_GLOBAL_RETRY_OPTIONS: "Final[frozenset[str]]" = frozenset(
     {
         "async_callback_mode",
         "jitter_for_exponential",
@@ -96,7 +96,7 @@ GLOBAL_RETRY_OPTIONS: "Final[frozenset[str]]" = frozenset(
 )
 """Retry options that are configurable only through :attr:`~fastretry.config.retry`."""
 
-GLOBAL_LOGGING_OPTIONS: "Final[frozenset[str]]" = frozenset(
+_GLOBAL_LOGGING_OPTIONS: "Final[frozenset[str]]" = frozenset(
     {
         "install_default_handler",
         "level_failure",
@@ -108,14 +108,51 @@ GLOBAL_LOGGING_OPTIONS: "Final[frozenset[str]]" = frozenset(
 )
 """Logging options that are configurable only through :attr:`~fastretry.config.logging`."""
 
+_GROUP_OPTIONS: "Final[frozenset[str]]" = frozenset(
+    {
+        "concurrency",
+        "on_error",
+    },
+)
+"""Options accepted only by the ``run()`` method of a group, never by a decorator."""
+
+_GROUP_CONCURRENCY_MODES: "Final[frozenset[str]]" = frozenset(
+    {
+        "concurrent",
+        "sequential",
+    },
+)
+"""Values accepted by the ``concurrency`` argument of a group run."""
+
+_GROUP_ON_ERROR_MODES: "Final[frozenset[str]]" = frozenset(
+    {
+        "collect",
+        "stop",
+    },
+)
+"""Values accepted by the ``on_error`` argument of a group run."""
+
 _GLOBAL_SCOPES: "Final[dict[str, str]]" = {
-    **dict.fromkeys(sorted(GLOBAL_RETRY_OPTIONS), "config.retry(...)"),
-    **dict.fromkeys(sorted(GLOBAL_LOGGING_OPTIONS), "config.logging(...)"),
+    **dict.fromkeys(sorted(_GLOBAL_RETRY_OPTIONS), "config.retry(...)"),
+    **dict.fromkeys(sorted(_GLOBAL_LOGGING_OPTIONS), "config.logging(...)"),
 }
 """Settings entry point for every option that cannot be passed to a decorator."""
 
+_DECORATOR_SCOPES: "Final[dict[str, str]]" = {
+    "concurrency": "`run(...)` of a retry group",
+    "executor": "`retry_async(...)`",
+    "on_error": "`run(...)` of a retry group",
+}
+"""Decorator or method that accepts an option which the others reject, with its own markup."""
+
 _KNOWN_OPTIONS: "Final[tuple[str, ...]]" = tuple(
-    sorted(RETRY_OPTIONS | RETRY_ASYNC_OPTIONS | GLOBAL_RETRY_OPTIONS | GLOBAL_LOGGING_OPTIONS),
+    sorted(
+        _RETRY_OPTIONS
+        | _RETRY_ASYNC_OPTIONS
+        | _GLOBAL_RETRY_OPTIONS
+        | _GLOBAL_LOGGING_OPTIONS
+        | _GROUP_OPTIONS,
+    ),
 )
 """Every option name a user may have meant, used for suggestions."""
 
@@ -142,13 +179,13 @@ def validate_decorator_kwargs(
     ------
     TypeError
         If a keyword argument is unknown, is configurable only globally,
-        or is not supported by this decorator.
+        or is accepted by another decorator only.
 
     """
     if not kwargs:
         return
 
-    allowed = RETRY_ASYNC_OPTIONS if allow_executor else RETRY_OPTIONS
+    allowed = _RETRY_ASYNC_OPTIONS if allow_executor else _RETRY_OPTIONS
 
     for name in kwargs:
         if name in allowed:
@@ -160,8 +197,10 @@ def validate_decorator_kwargs(
             msg = f"`{name}` is a global option, configure it via `{scope}`"
             raise TypeError(msg)
 
-        if name == "executor":
-            msg = "`executor` is only supported by `retry_async(...)`"
+        scope = _DECORATOR_SCOPES.get(name)
+
+        if scope is not None:
+            msg = f"`{name}` is only supported by {scope}"
             raise TypeError(msg)
 
         msg = f"{decorator_name}() got an unexpected keyword argument {name!r}"
@@ -177,6 +216,40 @@ def validate_decorator_kwargs(
                 msg = f"{msg}; did you mean the global option `{match}` from `{scope}`?"
 
         raise TypeError(msg)
+
+
+def validate_group_options(
+    *,
+    on_error: object,
+    concurrency: object,
+) -> None:
+    """
+    Validate the arguments of a group run.
+
+    Parameters
+    ----------
+    on_error : GroupOnErrorType
+        Whether every task runs to completion and its outcome is collected.
+    concurrency : GroupConcurrencyType
+        How the tasks of the group are started.
+
+    Raises
+    ------
+    ValueError
+        If an argument is not one of the supported modes.
+
+    """
+    checkable = [
+        ("concurrency", concurrency, _GROUP_CONCURRENCY_MODES),
+        ("on_error", on_error, _GROUP_ON_ERROR_MODES),
+    ]
+
+    for name, value, modes in checkable:
+        expected = ", ".join(map(repr, sorted(modes)))
+
+        if not (isinstance(value, str) and value in modes):
+            msg = f"{name} must be one of {expected}, got {value!r}"
+            raise ValueError(msg)
 
 
 @final

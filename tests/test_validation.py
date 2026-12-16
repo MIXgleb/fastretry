@@ -50,9 +50,9 @@ from fastretry._utils.stats import (
     DecoratorOptions,
 )
 from fastretry._utils.validations import (
-    GLOBAL_LOGGING_OPTIONS,
-    GLOBAL_RETRY_OPTIONS,
-    RETRY_OPTIONS,
+    _GLOBAL_LOGGING_OPTIONS,
+    _GLOBAL_RETRY_OPTIONS,
+    _RETRY_OPTIONS,
     OptionsValidator,
 )
 from fastretry._utils.warnings import (
@@ -61,10 +61,12 @@ from fastretry._utils.warnings import (
 
 
 def test_option_sets_match_typed_dicts() -> None:
-    assert frozenset(RetryKwargs.__optional_keys__) == RETRY_OPTIONS
-    assert RETRY_OPTIONS | {"executor"} == frozenset(RetryWithExecutorKwargs.__optional_keys__)
-    assert frozenset(RetryDefaultsKwargs.__optional_keys__) - RETRY_OPTIONS == GLOBAL_RETRY_OPTIONS
-    assert frozenset(LoggingDefaultsKwargs.__optional_keys__) == GLOBAL_LOGGING_OPTIONS
+    assert frozenset(RetryKwargs.__optional_keys__) == _RETRY_OPTIONS
+    assert _RETRY_OPTIONS | {"executor"} == frozenset(RetryWithExecutorKwargs.__optional_keys__)
+    assert (
+        frozenset(RetryDefaultsKwargs.__optional_keys__) - _RETRY_OPTIONS == _GLOBAL_RETRY_OPTIONS
+    )
+    assert frozenset(LoggingDefaultsKwargs.__optional_keys__) == _GLOBAL_LOGGING_OPTIONS
 
 
 def test_callback_names_match_typed_dict() -> None:

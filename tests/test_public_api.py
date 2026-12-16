@@ -9,6 +9,7 @@ import fastretry
 PUBLIC_MODULES = (
     "fastretry.callbacks",
     "fastretry.delays",
+    "fastretry.groups",
     "fastretry.introspection",
     "fastretry.logging",
 )
@@ -37,6 +38,16 @@ RE_EXPORTS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "ExponentialDelay",
             "WaitCallable",
         ),
+    ),
+    (
+        "fastretry.groups",
+        "fastretry._groups.tasks",
+        ("task",),
+    ),
+    (
+        "fastretry.groups",
+        "fastretry._groups.results",
+        ("RetryGroupResult",),
     ),
     (
         "fastretry.introspection",
@@ -68,7 +79,7 @@ RE_EXPORTS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 
 def test_root_exports_core_api_only() -> None:
     """The root package exposes only the decorators and the global config."""
-    assert set(fastretry.__all__) == {"config", "retry", "retry_async"}
+    assert set(fastretry.__all__) == {"config", "retry", "retry_async", "retry_group"}
 
 
 @pytest.mark.parametrize("module_name", PUBLIC_MODULES)
