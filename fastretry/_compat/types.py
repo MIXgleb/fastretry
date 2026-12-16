@@ -93,7 +93,7 @@ class RetryWithExecutorKwargs[R](
 ):
     """Keyword arguments accepted by :func:`~fastretry._decorators.retry_async.retry_async`."""
 
-    executor: "Executor | UnsetType"
+    executor: "ReadOnly[Executor | UnsetType]"
 
 
 class RetryDefaultsKwargs(
