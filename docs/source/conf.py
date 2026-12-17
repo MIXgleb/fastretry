@@ -97,6 +97,8 @@ nitpick_ignore = [
     ("py:class", "fastretry._decorators.retry._RetryDecoratorWithDefault"),
     ("py:class", "fastretry._decorators.retry_async._RetryAsyncDecorator"),
     ("py:class", "fastretry._decorators.retry_async._RetryAsyncDecoratorWithDefault"),
+    ("py:class", "fastretry._groups.base_group.RetryGroup"),
+    ("py:class", "fastretry._groups.tasks.TaskCall"),
     ("py:class", "fastretry._utils.logs.Log"),
     ("py:class", "fastretry._utils.delays.WaitCallable"),
     ("py:class", "fastretry._utils.stats.DecoratorOptions"),
@@ -104,6 +106,7 @@ nitpick_ignore = [
     ("py:class", "fastretry._utils.stats.CallOptions"),
     ("py:class", "fastretry._utils.stats.AttemptState"),
     ("py:class", "fastretry._compat.sentinels.UnsetType"),
+    ("py:class", "fastretry._compat.types.RetryKwargs"),
     ("py:class", "Log"),
     ("py:class", "DecoratorOptions"),
     ("py:class", "GlobalOptions"),
@@ -129,6 +132,11 @@ def setup(_: "Sphinx") -> None:
         "duplicate object description of fastretry.introspection.RetryStats.call",
         "duplicate object description of fastretry.introspection.RetryStats.attempt",
         "duplicate object description of fastretry._utils.stats.RetryStats",
+        "duplicate object description of fastretry.groups.RetryGroupResult.ok",
+        "duplicate object description of fastretry.groups.RetryGroupResult.results",
+        "duplicate object description of fastretry.groups.RetryGroupResult.errors",
+        "duplicate object description of fastretry.groups.RetryGroupResult.failed",
+        "duplicate object description of fastretry.groups.RetryGroupResult.error",
     )
 
     class _DupFilter(logging.Filter):
