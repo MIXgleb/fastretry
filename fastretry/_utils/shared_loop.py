@@ -142,7 +142,7 @@ class SharedLoop:
         loop = self._ensure_loop()
         errors: list[BaseException] = []
         future = asyncio.run_coroutine_threadsafe(
-            coro=self._run_guarded(coro, errors),
+            coro=self.__run_guarded(coro, errors),
             loop=loop,
         )
 
@@ -199,7 +199,7 @@ class SharedLoop:
                 if self._is_healthy(loop):
                     continue
 
-                self._abandon(coro)
+                self.__abandon(coro)
                 msg = (
                     "The shared callback event loop stopped before the callback "
                     "completed, so its result was lost. Use "
@@ -251,7 +251,7 @@ class SharedLoop:
         loop = asyncio.new_event_loop()
         ready = threading.Event()
         thread = threading.Thread(
-            target=self._loop_thread_main,
+            target=self.__loop_thread_main,
             args=(loop, ready),
             name="fastretry-callback-loop",
             daemon=True,
@@ -294,7 +294,7 @@ class SharedLoop:
         )
 
     @staticmethod
-    def _abandon(coro: "Coro[None]") -> None:
+    def __abandon(coro: "Coro[None]") -> None:
         """
         Close a callback whose loop is gone.
 
@@ -312,7 +312,7 @@ class SharedLoop:
             coro.close()
 
     @staticmethod
-    def _loop_thread_main(
+    def __loop_thread_main(
         loop: asyncio.AbstractEventLoop,
         ready: threading.Event,
     ) -> None:
@@ -341,7 +341,7 @@ class SharedLoop:
             loop.close()
 
     @staticmethod
-    async def _run_guarded(
+    async def __run_guarded(
         coro: "Coro[None]",
         errors: list[BaseException],
     ) -> None:

@@ -214,38 +214,38 @@ class BaseRetrying[
         self._effective_defaults: Final = get_defaults()
 
         # --- per-decorator options resolved from the arguments and the defaults ---
-        attempts_value: int = self._resolve(
+        attempts_value: int = self.__resolve(
             passed=attempts,
             default=self._effective_defaults.attempts,
         )
-        delay_value: Delay = self._resolve(
+        delay_value: Delay = self.__resolve(
             passed=delay,
             default=self._effective_defaults.delay,
         )
 
         # --- immutable ---
         self.return_default_value: Final[R | UnsetType] = return_default_value
-        self.disable_logging: Final[bool] = self._resolve(
+        self.disable_logging: Final[bool] = self.__resolve(
             passed=disable_logging,
             default=self._effective_defaults.disable_logging,
         )
-        self.disable_warnings: Final[bool] = self._resolve(
+        self.disable_warnings: Final[bool] = self.__resolve(
             passed=disable_warnings,
             default=self._effective_defaults.disable_warnings,
         )
-        self.retry_on: Final[RetryOnExceptionType] = self._resolve(
+        self.retry_on: Final[RetryOnExceptionType] = self.__resolve(
             passed=retry_on,
             default=self._effective_defaults.retry_on,
         )
-        self.no_retry_on: Final[RetryOnExceptionType] = self._resolve(
+        self.no_retry_on: Final[RetryOnExceptionType] = self.__resolve(
             passed=no_retry_on,
             default=self._effective_defaults.no_retry_on,
         )
-        self.retry_if: Final[RetryIfType[R] | None] = self._resolve(
+        self.retry_if: Final[RetryIfType[R] | None] = self.__resolve(
             passed=retry_if,
             default=self._effective_defaults.retry_if,
         )
-        self.executor: Final[Executor | None] = self._resolve(
+        self.executor: Final[Executor | None] = self.__resolve(
             passed=executor,
             default=None,
         )
@@ -857,7 +857,7 @@ class BaseRetrying[
         )
 
     @staticmethod
-    def _resolve[T](
+    def __resolve[T](
         *,
         passed: "T | UnsetType",
         default: T,

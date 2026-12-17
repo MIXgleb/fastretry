@@ -189,8 +189,8 @@ class GroupTaskValidator[R]:
         has_async = False
 
         for position, raw_task in enumerate(tasks):
-            function, args, kwargs = self._unpack_task(raw_task, position=position)
-            base_name = self._get_task_name(function)
+            function, args, kwargs = self.__unpack_task(raw_task, position=position)
+            base_name = self.__get_task_name(function)
             count = counts[base_name] = counts.get(base_name, 0) + 1
             name = base_name if count == 1 else f"{base_name}#{count}"
             prepared.append(
@@ -208,7 +208,7 @@ class GroupTaskValidator[R]:
         return ("async" if has_async else "sync"), tuple(prepared)
 
     @staticmethod
-    def _unpack_task(
+    def __unpack_task(
         task: object,
         *,
         position: int,
@@ -238,7 +238,7 @@ class GroupTaskValidator[R]:
         return cast("Callable[..., R]", function), args, kwargs
 
     @staticmethod
-    def _get_task_name(function: "Callable[..., R]") -> str:
+    def __get_task_name(function: "Callable[..., R]") -> str:
         while isinstance(function, functools.partial):
             function = function.func
 

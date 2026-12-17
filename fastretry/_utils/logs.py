@@ -328,12 +328,12 @@ class Log:
             self._install_handler()
             return
 
-        _DEFAULT_LOGGER.addHandler(self._build_default_handler())
+        _DEFAULT_LOGGER.addHandler(self.__build_default_handler())
         _DEFAULT_LOGGER.setLevel(logging.DEBUG)
         self._install_handler()
 
     @staticmethod
-    def _build_default_handler() -> logging.Handler:
+    def __build_default_handler() -> logging.Handler:
         handler = _StderrHandler()
         handler.setFormatter(
             logging.Formatter(

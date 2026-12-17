@@ -330,7 +330,7 @@ def test_stderr_handler_without_any_stream(mocker: MockerFixture) -> None:
 
 
 def test_build_default_handler_formats_record() -> None:
-    handler = Log._build_default_handler()
+    handler = Log._Log__build_default_handler()
     formatter = handler.formatter
     assert formatter is not None
 
@@ -350,7 +350,7 @@ def test_build_default_handler_formats_record() -> None:
 
 
 def test_build_default_handler_uses_defaults() -> None:
-    handler = Log._build_default_handler()
+    handler = Log._Log__build_default_handler()
     formatter = handler.formatter
     assert formatter is not None
 

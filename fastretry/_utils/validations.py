@@ -319,27 +319,27 @@ class OptionsValidator:
         attempts = self._validate_attempts(attempts=options.attempts)
         delay = self._validate_delay(delay=options.delay)
 
-        self._validate_selection(
+        self.__validate_selection(
             values={"jitter": options.jitter},
             allowed=JITTER_STRATEGIES,
         )
-        self._validate_booleans(
+        self.__validate_booleans(
             values={
                 "disable_logging": options.disable_logging,
                 "disable_warnings": options.disable_warnings,
             },
         )
-        self._validate_exception_types(
+        self.__validate_exception_types(
             values={
                 "retry_on": options.retry_on,
                 "no_retry_on": options.no_retry_on,
             },
         )
-        self._validate_callables(
+        self.__validate_callables(
             values={"retry_if": options.retry_if},
         )
-        self._validate_callbacks(callbacks=callbacks)
-        self._validate_executor(executor=options.executor)
+        self.__validate_callbacks(callbacks=callbacks)
+        self.__validate_executor(executor=options.executor)
 
         return dc.replace(
             options,
@@ -373,31 +373,31 @@ class OptionsValidator:
         is out of range raises :exc:`ValueError`.
 
         """
-        self._validate_callables(
+        self.__validate_callables(
             values={
                 "on_success": defaults.on_success,
                 "on_retry": defaults.on_retry,
                 "on_failure": defaults.on_failure,
             },
         )
-        self._validate_selection(
+        self.__validate_selection(
             values={
                 "jitter_for_exponential": defaults.jitter_for_exponential,
                 "jitter_for_fixed": defaults.jitter_for_fixed,
             },
             allowed=JITTER_STRATEGIES,
         )
-        self._validate_selection(
+        self.__validate_selection(
             values={"async_callback_mode": defaults.async_callback_mode},
             allowed=ASYNC_CALLBACK_MODES,
         )
-        self._validate_booleans(
+        self.__validate_booleans(
             values={
                 "install_default_handler": defaults.install_default_handler,
                 "unwrap_single_exception": defaults.unwrap_single_exception,
             },
         )
-        self._validate_log_levels(
+        self.__validate_log_levels(
             values={
                 "level_success": defaults.level_success,
                 "level_retry": defaults.level_retry,
@@ -483,7 +483,7 @@ class OptionsValidator:
 
         """
         if isinstance(delay, ExponentialDelay):
-            self._validate_exponential_delay(delay=delay)
+            self.__validate_exponential_delay(delay=delay)
             return delay
 
         if isinstance(delay, (int, float)):
@@ -506,7 +506,7 @@ class OptionsValidator:
         raise TypeError(msg)
 
     @staticmethod
-    def _validate_exponential_delay(
+    def __validate_exponential_delay(
         *,
         delay: "ExponentialDelay",
     ) -> None:
@@ -544,7 +544,7 @@ class OptionsValidator:
             raise ValueError(msg)
 
     @staticmethod
-    def _validate_booleans(
+    def __validate_booleans(
         *,
         values: "Mapping[str, object]",
     ) -> None:
@@ -568,7 +568,7 @@ class OptionsValidator:
                 raise TypeError(msg)
 
     @staticmethod
-    def _validate_exception_types(
+    def __validate_exception_types(
         *,
         values: "Mapping[str, object]",
     ) -> None:
@@ -600,7 +600,7 @@ class OptionsValidator:
                 raise TypeError(msg)
 
     @staticmethod
-    def _validate_selection(
+    def __validate_selection(
         *,
         values: "Mapping[str, object]",
         allowed: frozenset[str],
@@ -631,7 +631,7 @@ class OptionsValidator:
             raise ValueError(msg)
 
     @staticmethod
-    def _validate_callables(
+    def __validate_callables(
         *,
         values: "Mapping[str, object]",
     ) -> None:
@@ -657,7 +657,7 @@ class OptionsValidator:
             raise TypeError(msg)
 
     @staticmethod
-    def _validate_log_levels(
+    def __validate_log_levels(
         *,
         values: "Mapping[str, object]",
     ) -> None:
@@ -683,7 +683,7 @@ class OptionsValidator:
             raise TypeError(msg)
 
     @staticmethod
-    def _validate_callbacks(
+    def __validate_callbacks(
         *,
         callbacks: object,
     ) -> None:
@@ -729,7 +729,7 @@ class OptionsValidator:
         raise TypeError(msg)
 
     @staticmethod
-    def _validate_executor(
+    def __validate_executor(
         *,
         executor: object,
     ) -> None:

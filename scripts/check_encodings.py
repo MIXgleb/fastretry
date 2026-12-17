@@ -193,8 +193,8 @@ class EncodingChecker:
         if _BINARY_MARKER in data and not data.startswith(_BOM_UTF16):
             return []
 
-        text, encoding = self._decode(data=data)
-        return self._get_problems(
+        text, encoding = self.__decode(data=data)
+        return self.__get_problems(
             encoding=encoding,
             text=text,
             expected_eol=expected_eol,
@@ -206,7 +206,7 @@ class EncodingChecker:
         path: str,
         expected_eol: str,
     ) -> None:
-        text, _ = self._decode(data=Path(path).read_bytes())
+        text, _ = self.__decode(data=Path(path).read_bytes())
         normalized = text.replace(_CRLF, _LF).replace(_CR, _LF)
 
         if expected_eol == _CRLF_EOL:
@@ -218,7 +218,7 @@ class EncodingChecker:
     def _expected_eols(self) -> dict[str, str]:
         paths = self.paths
         stdin = b"".join(os.fsencode(path) + b"\x00" for path in paths)
-        output = self._run_git("check-attr", "-z", "--stdin", _GIT_ATTRIBUTES_EOL, stdin=stdin)
+        output = self.__run_git("check-attr", "-z", "--stdin", _GIT_ATTRIBUTES_EOL, stdin=stdin)
         fields = output.split(b"\x00")
         return {
             os.fsdecode(path): _CRLF_EOL if value.decode() == _CRLF_EOL else _LF_EOL
@@ -227,11 +227,11 @@ class EncodingChecker:
 
     @property
     def _tracked_files(self) -> list[str]:
-        output = self._run_git("ls-files", "-z")
+        output = self.__run_git("ls-files", "-z")
         return [os.fsdecode(raw) for raw in output.split(b"\x00") if raw]
 
     @staticmethod
-    def _decode(
+    def __decode(
         *,
         data: bytes,
     ) -> tuple[str, str]:
@@ -244,7 +244,7 @@ class EncodingChecker:
         return data.decode(_UTF8), _UTF8
 
     @staticmethod
-    def _get_problems(
+    def __get_problems(
         *,
         encoding: str,
         text: str,
@@ -281,7 +281,7 @@ class EncodingChecker:
         return problems
 
     @staticmethod
-    def _run_git(*args: str, stdin: bytes = b"") -> bytes:
+    def __run_git(*args: str, stdin: bytes = b"") -> bytes:
         return subprocess.run(
             args=[_GIT, *args],
             check=True,

@@ -802,7 +802,7 @@ async def test_task_outcome_reports_cancellation() -> None:
     with pytest.raises(asyncio.CancelledError):
         await task
 
-    value, error = AsyncRetryGroup._get_task_outcome(task)
+    value, error = AsyncRetryGroup._AsyncRetryGroup__get_task_outcome(task)
 
     assert value is None
     assert isinstance(error, asyncio.CancelledError)

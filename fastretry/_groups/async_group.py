@@ -206,7 +206,7 @@ class AsyncRetryGroup[R](RetryGroup[R]):
         try:
             await asyncio.wait(tasks.values(), return_when=return_when)
         except BaseException:
-            await self._cancel_tasks(tasks.values())
+            await self.__cancel_tasks(tasks.values())
             raise
 
         successes: dict[str, object] = {}
@@ -216,14 +216,14 @@ class AsyncRetryGroup[R](RetryGroup[R]):
             if not task.done():
                 continue
 
-            value, error = self._get_task_outcome(task)
+            value, error = self.__get_task_outcome(task)
 
             if error is None:
                 successes[name] = value
             else:
                 errors[name] = error
 
-        await self._cancel_tasks(tasks.values())
+        await self.__cancel_tasks(tasks.values())
 
         first = next((name for name in self._names if name in errors), None)
 
@@ -237,7 +237,7 @@ class AsyncRetryGroup[R](RetryGroup[R]):
         )
 
     @staticmethod
-    async def _cancel_tasks(tasks: "Iterable[asyncio.Future[Any]]") -> None:
+    async def __cancel_tasks(tasks: "Iterable[asyncio.Future[Any]]") -> None:
         pending = [task for task in tasks if not task.done()]
 
         for task in pending:
@@ -249,7 +249,7 @@ class AsyncRetryGroup[R](RetryGroup[R]):
         await asyncio.gather(*pending, return_exceptions=True)
 
     @staticmethod
-    def _get_task_outcome(task: "asyncio.Future[Any]") -> "tuple[object, BaseException | None]":
+    def __get_task_outcome(task: "asyncio.Future[Any]") -> "tuple[object, BaseException | None]":
         if task.cancelled():
             return None, asyncio.CancelledError()
 
