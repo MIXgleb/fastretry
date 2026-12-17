@@ -30,7 +30,7 @@ jobs:
         run: uv run pytest
 
       - name: Update coverage badge
-        uses: H3nSte1n/coverage-badge-creator@v2.2.0
+        uses: H3nSte1n/coverage-badge-creator@v2.2.1
         with:
           format: coverage-py
           coverage-file-path: ./coverage.json
