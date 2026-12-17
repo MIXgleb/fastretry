@@ -17,6 +17,9 @@ from typing import (
     overload,
 )
 
+from fastretry._compat.sentinels import (
+    UNSET,
+)
 from fastretry._groups.async_group import (
     AsyncRetryGroup,
 )
@@ -32,11 +35,19 @@ from fastretry._utils.validations import (
 
 if TYPE_CHECKING:
     from typing import (
+        Any,
         Unpack,
     )
 
+    from fastretry._compat.aliases import (
+        RetryIfType,
+        RetryOnExceptionType,
+    )
+    from fastretry._compat.sentinels import (
+        UnsetType,
+    )
     from fastretry._compat.types import (
-        RetryKwargs,
+        RetryGroupKwargs,
     )
     from fastretry._groups.base_group import (
         RetryGroup,
@@ -46,26 +57,83 @@ if TYPE_CHECKING:
         GroupTask,
         SyncGroupTask,
     )
+    from fastretry._utils.callbacks import (
+        RetryCallbacks,
+    )
+    from fastretry._utils.delays import (
+        Delay,
+        JitterStrategy,
+    )
+
+
+@overload
+def retry_group[R, D](
+    *tasks: "AsyncGroupTask[R]",
+    return_default_value: D,
+    attempts: "int | UnsetType" = UNSET,
+    delay: "Delay | UnsetType" = UNSET,
+    jitter: "JitterStrategy | UnsetType" = UNSET,
+    disable_logging: "bool | UnsetType" = UNSET,
+    disable_warnings: "bool | UnsetType" = UNSET,
+    retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    no_retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    retry_if: "RetryIfType[object] | UnsetType | None" = UNSET,
+    callbacks: "RetryCallbacks | UnsetType | None" = UNSET,
+) -> "RetryGroup[R | D]": ...
 
 
 @overload
 def retry_group[R](
     *tasks: "AsyncGroupTask[R]",
-    **kwargs: "Unpack[RetryKwargs[R]]",
+    attempts: "int | UnsetType" = UNSET,
+    return_default_value: "UnsetType" = UNSET,
+    delay: "Delay | UnsetType" = UNSET,
+    jitter: "JitterStrategy | UnsetType" = UNSET,
+    disable_logging: "bool | UnsetType" = UNSET,
+    disable_warnings: "bool | UnsetType" = UNSET,
+    retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    no_retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    retry_if: "RetryIfType[object] | UnsetType | None" = UNSET,
+    callbacks: "RetryCallbacks | UnsetType | None" = UNSET,
 ) -> "RetryGroup[R]": ...
+
+
+@overload
+def retry_group[R, D](
+    *tasks: "SyncGroupTask[R]",
+    return_default_value: D,
+    attempts: "int | UnsetType" = UNSET,
+    delay: "Delay | UnsetType" = UNSET,
+    jitter: "JitterStrategy | UnsetType" = UNSET,
+    disable_logging: "bool | UnsetType" = UNSET,
+    disable_warnings: "bool | UnsetType" = UNSET,
+    retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    no_retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    retry_if: "RetryIfType[object] | UnsetType | None" = UNSET,
+    callbacks: "RetryCallbacks | UnsetType | None" = UNSET,
+) -> "RetryGroup[R | D]": ...
 
 
 @overload
 def retry_group[R](
     *tasks: "SyncGroupTask[R]",
-    **kwargs: "Unpack[RetryKwargs[R]]",
+    attempts: "int | UnsetType" = UNSET,
+    return_default_value: "UnsetType" = UNSET,
+    delay: "Delay | UnsetType" = UNSET,
+    jitter: "JitterStrategy | UnsetType" = UNSET,
+    disable_logging: "bool | UnsetType" = UNSET,
+    disable_warnings: "bool | UnsetType" = UNSET,
+    retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    no_retry_on: "RetryOnExceptionType | UnsetType" = UNSET,
+    retry_if: "RetryIfType[object] | UnsetType | None" = UNSET,
+    callbacks: "RetryCallbacks | UnsetType | None" = UNSET,
 ) -> "RetryGroup[R]": ...
 
 
-def retry_group[R](
-    *tasks: "GroupTask[R]",
-    **kwargs: "Unpack[RetryKwargs[R]]",
-) -> "RetryGroup[R]":
+def retry_group(
+    *tasks: "GroupTask[Any]",
+    **kwargs: "Unpack[RetryGroupKwargs[Any]]",
+) -> object:
     """
     Collect callables into a group that runs each of them with retries.
 
@@ -213,13 +281,13 @@ def retry_group[R](
     if group_kind == "async":
         return AsyncRetryGroup(
             *tasks,
-            **kwargs,
             group_kind=group_kind,
             prepared_tasks=prepared_tasks,
+            **kwargs,
         )
     return SyncRetryGroup(
         *tasks,
-        **kwargs,
         group_kind=group_kind,
         prepared_tasks=prepared_tasks,
+        **kwargs,
     )

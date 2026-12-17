@@ -106,12 +106,13 @@ nitpick_ignore = [
     ("py:class", "fastretry._utils.stats.CallOptions"),
     ("py:class", "fastretry._utils.stats.AttemptState"),
     ("py:class", "fastretry._compat.sentinels.UnsetType"),
-    ("py:class", "fastretry._compat.types.RetryKwargs"),
+    ("py:class", "fastretry._compat.types.RetryGroupKwargs"),
     ("py:class", "Log"),
     ("py:class", "DecoratorOptions"),
     ("py:class", "GlobalOptions"),
     ("py:class", "CallOptions"),
     ("py:class", "AttemptState"),
+    ("py:class", "RetryGroup"),
 ]
 
 

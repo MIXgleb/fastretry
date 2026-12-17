@@ -28,7 +28,7 @@ if TYPE_CHECKING:
         UnsetType,
     )
     from fastretry._compat.types import (
-        RetryKwargs,
+        RetryGroupKwargs,
     )
     from fastretry._groups.base_group import (
         GroupConcurrencyType,
@@ -79,7 +79,7 @@ class SyncRetryGroup[R](RetryGroup[R]):
         *tasks: "GroupTask[R]",
         group_kind: "GroupTaskKind",
         prepared_tasks: "tuple[PreparedTask[R], ...]",
-        **kwargs: "Unpack[RetryKwargs[R]]",
+        **kwargs: "Unpack[RetryGroupKwargs[R]]",
     ) -> None:
         super().__init__(
             *tasks,

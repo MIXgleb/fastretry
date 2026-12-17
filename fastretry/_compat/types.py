@@ -83,7 +83,7 @@ class RetryKwargs[R](
     total=False,
     closed=True,
 ):
-    """Keyword arguments accepted by :func:`~fastretry._decorators.retry.retry`."""
+    """Keyword arguments accepted by :func:`~fastretry.retry`."""
 
 
 class RetryWithExecutorKwargs[R](
@@ -91,9 +91,17 @@ class RetryWithExecutorKwargs[R](
     total=False,
     closed=True,
 ):
-    """Keyword arguments accepted by :func:`~fastretry._decorators.retry_async.retry_async`."""
+    """Keyword arguments accepted by :func:`~fastretry.retry_async`."""
 
     executor: "ReadOnly[Executor | UnsetType]"
+
+
+class RetryGroupKwargs[R](
+    _RetryOptions[R],
+    total=False,
+    closed=True,
+):
+    """Keyword arguments accepted by :func:`~fastretry.retry_group`."""
 
 
 class RetryDefaultsKwargs(

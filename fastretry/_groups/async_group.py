@@ -34,7 +34,7 @@ if TYPE_CHECKING:
         WrappedCoro,
     )
     from fastretry._compat.types import (
-        RetryKwargs,
+        RetryGroupKwargs,
     )
     from fastretry._groups.base_group import (
         GroupConcurrencyType,
@@ -89,7 +89,7 @@ class AsyncRetryGroup[R](RetryGroup[R]):
         *tasks: "GroupTask[R]",
         group_kind: "GroupTaskKind",
         prepared_tasks: "tuple[PreparedTask[R], ...]",
-        **kwargs: "Unpack[RetryKwargs[R]]",
+        **kwargs: "Unpack[RetryGroupKwargs[R]]",
     ) -> None:
         super().__init__(
             *tasks,

@@ -83,7 +83,11 @@ def task[R](
         group = retry_group(task(fetch, key="profile"), task(fetch, key="flags"))
 
     """
-    return TaskCall(function=function, args=args, kwargs=kwargs)
+    return TaskCall(
+        function=function,
+        args=args,
+        kwargs=kwargs,
+    )
 
 
 @dc.dataclass(slots=True, frozen=True)
