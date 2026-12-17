@@ -119,6 +119,7 @@ class BaseRetrying[
     )
 
     wrapper_kind: "ClassVar[str]" = "base"
+    """Kind of the callables the retry strategy wraps, set by the subclass."""
 
     @override
     def __init_subclass__(cls) -> None:
