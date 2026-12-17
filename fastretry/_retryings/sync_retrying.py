@@ -81,7 +81,7 @@ class SyncRetrying[**P, R](
 
                     try:
                         result = func(*args, **kwargs)
-                    except BaseException as exc:  # ruff: ignore[blind-except]
+                    except BaseException as exc:  # ruff: ignore[catch-exception-or-base-exception]
                         self._prepare_retry(
                             stats_attempt=stats_attempt,
                             exc=exc,
@@ -176,7 +176,7 @@ class SyncRetrying[**P, R](
     ) -> None:
         try:
             self._call_callback(callback=callback, stats=stats)
-        except Exception as exc:  # ruff: ignore[blind-except]
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
             name = getattr(callback, "__name__", "<anonymous>")
             self._log_swallowed(
                 operation=f"{name} callback",

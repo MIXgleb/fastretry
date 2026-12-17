@@ -231,16 +231,16 @@ def test_abstract_wrap_raises() -> None:
     class _Concrete(BaseRetrying):
         wrapper_kind = "test"
 
-        def wraps(self, func):  # ruff: ignore[missing-return-type-private-function, missing-type-function-argument, no-self-use]
+        def wraps(self, func):  # ruff: ignore[missing-return-annotation-for-private-function, unannotated-parameter, unused-self]
             return func
 
-        def _sleep(self, *, stats) -> None:  # ruff: ignore[missing-type-function-argument, no-self-use, unused-method-argument]
+        def _sleep(self, *, stats) -> None:  # ruff: ignore[unannotated-parameter, unused-self, unused-method-parameter]
             return None
 
-        def _call_callback(self, *, callback, stats):  # ruff: ignore[missing-return-type-private-function, missing-type-function-argument, no-self-use]
+        def _call_callback(self, *, callback, stats):  # ruff: ignore[missing-return-annotation-for-private-function, unannotated-parameter, unused-self]
             return callback(stats)
 
-        def _safe_call_callback(self, *, callback, stats):  # ruff: ignore[missing-return-type-private-function, missing-type-function-argument, no-self-use]
+        def _safe_call_callback(self, *, callback, stats):  # ruff: ignore[missing-return-annotation-for-private-function, unannotated-parameter, unused-self]
             return callback(stats)
 
     assert _Concrete().wraps(lambda: None)() is None

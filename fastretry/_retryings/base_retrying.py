@@ -137,7 +137,7 @@ class BaseRetrying[
             msg = f"{cls.__name__} must define wrapper_kind"
             raise TypeError(msg)
 
-    def __init__(  # ruff: ignore[too-many-arguments]
+    def __init__(  # ruff: ignore[too-many-parameters]
         self,
         *,
         attempts: "int | UnsetType" = UNSET,

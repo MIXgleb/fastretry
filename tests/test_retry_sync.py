@@ -142,7 +142,7 @@ def test_args_kwargs_forwarded() -> None:
 def test_functools_wraps() -> None:
     @retry
     def my_func() -> Literal[1]:
-        """Docstring."""  # ruff: ignore[docstring-missing-returns]
+        """Docstring."""  # ruff: ignore[missing-docstring-returns-section]
         return 1
 
     assert my_func() == 1

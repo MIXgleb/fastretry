@@ -362,7 +362,7 @@ class SharedLoop:
         """
         try:
             await coro
-        except BaseException as exc:  # ruff: ignore[blind-except]
+        except BaseException as exc:  # ruff: ignore[catch-exception-or-base-exception]
             errors.append(exc)
 
 

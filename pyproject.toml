@@ -83,8 +83,8 @@ docstring-code-format = true
 preview = true
 select = ["ALL"]
 ignore = [
-    "incorrect-blank-line-before-class",
-    "multi-line-summary-first-line",
+    "incorrect-blank-line-before-class-docstring",
+    "multiline-docstring-summary-on-separate-line",
     "missing-trailing-comma",
     "missing-copyright-notice",
 ]
@@ -100,10 +100,10 @@ convention = "numpy"
     "undocumented-public-function",
     "undocumented-public-method",
     "undocumented-public-class",
-    "too-many-arguments",
-    "too-many-positional-arguments",
-    "boolean-type-hint-positional-argument",
-    "boolean-default-value-positional-argument",
+    "too-many-parameters",
+    "too-many-positional-parameters",
+    "boolean-annotated-positional-parameter",
+    "boolean-positional-parameter-default",
     "assert",
     "magic-value-comparison",
     "unused-async",
