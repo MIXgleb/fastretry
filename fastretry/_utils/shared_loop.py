@@ -100,10 +100,10 @@ class SharedLoop:
     )
 
     def __init__(self) -> None:
-        self._lock = threading.Lock()
+        self._lock: Final[threading.Lock] = threading.Lock()
         self._loop: asyncio.AbstractEventLoop | None = None
         self._thread: threading.Thread | None = None
-        self._pid = 0
+        self._pid: int = 0
 
     def is_owner_thread(self) -> bool:
         """

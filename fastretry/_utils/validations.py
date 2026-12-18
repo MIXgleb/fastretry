@@ -277,7 +277,7 @@ class OptionsValidator:
         *,
         warnings: "Warnings",
     ) -> None:
-        self._warnings = warnings
+        self._warnings: Final[Warnings] = warnings
 
     def validate_decorator_options(
         self,

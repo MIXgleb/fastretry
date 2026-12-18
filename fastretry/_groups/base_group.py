@@ -148,9 +148,9 @@ class RetryGroup[R](ABC):
             )
             raise TypeError(msg)
 
-        self._tasks: Final = tasks
-        self._prepared: Final = prepared_tasks
-        self._names: Final = tuple(task.name for task in prepared_tasks)
+        self._tasks: Final[tuple[GroupTask[R], ...]] = tasks
+        self._prepared: Final[tuple[PreparedTask[R], ...]] = prepared_tasks
+        self._names: Final[tuple[str, ...]] = tuple(task.name for task in prepared_tasks)
 
     @final
     def __len__(self) -> int:

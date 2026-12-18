@@ -17,6 +17,7 @@ if TYPE_CHECKING:
         Mapping,
     )
     from typing import (
+        Final,
         Literal,
     )
 
@@ -152,7 +153,7 @@ class GroupTaskValidator[R]:
         self,
         tasks: "tuple[GroupTask[R], ...]",
     ) -> None:
-        self._tasks = tasks
+        self._tasks: Final[tuple[GroupTask[R], ...]] = tasks
 
     def validate(self) -> "tuple[GroupTaskKind, tuple[PreparedTask[R], ...]]":
         """

@@ -1,6 +1,14 @@
 """Warning emission with a global toggle."""
 
 import warnings as _warnings
+from typing import (
+    TYPE_CHECKING,
+)
+
+if TYPE_CHECKING:
+    from typing import (
+        Final,
+    )
 
 
 class Warnings:
@@ -21,7 +29,7 @@ class Warnings:
         *,
         disable_warnings: bool,
     ) -> None:
-        self._disable_warnings = disable_warnings
+        self._disable_warnings: Final[bool] = disable_warnings
 
     def warn(
         self,

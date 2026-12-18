@@ -1,7 +1,16 @@
+from typing import (
+    TYPE_CHECKING,
+)
+
 from fastretry._compat.sentinels import (
     UNSET,
     UnsetType,
 )
+
+if TYPE_CHECKING:
+    from typing import (
+        Final,
+    )
 
 
 class RetryIfError(Exception):
@@ -45,8 +54,8 @@ class RetryIfError(Exception):
         result: object | UnsetType = UNSET,
         exc: BaseException | UnsetType = UNSET,
     ) -> None:
-        self._result = result
-        self._exception = exc
+        self._result: Final[object | UnsetType] = result
+        self._exception: Final[BaseException | UnsetType] = exc
 
         if not isinstance(result, UnsetType) and not isinstance(exc, UnsetType):
             msg = "RetryIfError accepts either a result or an exception, not both"

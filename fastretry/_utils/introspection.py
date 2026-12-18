@@ -319,9 +319,9 @@ class RetryContext:
         self,
         stats: "RetryStats",
     ) -> None:
-        self._stats = stats
+        self._stats: Final[RetryStats] = stats
         self._previous: _CurrentRun | None = None
-        self._run_id = 0  # replaced by __enter__, 0 is never handed out
+        self._run_id: int = 0  # replaced by __enter__, 0 is never handed out
 
     def __enter__(self) -> "Self":
         with _lock:

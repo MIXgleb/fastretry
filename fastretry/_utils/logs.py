@@ -193,8 +193,8 @@ class Log:
         *,
         config: "LoggerConfig",
     ) -> None:
-        self._config = config
-        self._bound: dict[_LogKind, _BoundLog[_LogKind]] = {
+        self._config: Final[LoggerConfig] = config
+        self._bound: Final[dict[_LogKind, _BoundLog[_LogKind]]] = {
             "retry": _BoundLog(self, "retry"),
             "failure": _BoundLog(self, "failure"),
             "sleep": _BoundLog(self, "sleep"),
@@ -376,8 +376,8 @@ class _BoundLog[LK: "_LogKind"]:
         log: "Log",
         log_kind: LK,
     ) -> None:
-        self._log = log
-        self._log_kind: LK = log_kind
+        self._log: Final[Log] = log
+        self._log_kind: Final[LK] = log_kind
 
     @overload
     def __call__(

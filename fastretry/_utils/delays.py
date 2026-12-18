@@ -119,8 +119,8 @@ class DelayCalculator:
         delay: "Delay",
         jitter: "JitterStrategy",
     ) -> None:
-        self._delay = delay
-        self._jitter: JitterStrategy = jitter
+        self._delay: Final[Delay] = delay
+        self._jitter: Final[JitterStrategy] = jitter
 
     def compute(
         self,

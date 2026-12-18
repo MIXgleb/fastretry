@@ -111,14 +111,11 @@ class EncodingChecker:
         *,
         args: argparse.Namespace,
     ) -> None:
-        self.paths: list[str]
-        self.expected: dict[str, str]
-
-        self.args = args
+        self.args: Final[argparse.Namespace] = args
 
         try:
-            self.paths = self._tracked_files
-            self.expected = self._expected_eols
+            self.paths: Final[list[str]] = self._tracked_files
+            self.expected: Final[dict[str, str]] = self._expected_eols
         except (OSError, subprocess.CalledProcessError) as exc:
             print(f"cannot inspect the tracked files: {exc}", file=sys.stderr)
             sys.exit(_EXIT_ERROR)

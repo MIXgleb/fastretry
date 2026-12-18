@@ -12,11 +12,19 @@ from pathlib import (
 from types import (
     ModuleType,
 )
+from typing import (
+    TYPE_CHECKING,
+)
 
 import pytest
 from pytest_mock import (
     MockerFixture,
 )
+
+if TYPE_CHECKING:
+    from typing import (
+        Final,
+    )
 
 _SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "check_encodings.py"
 """Location of the script under test."""
@@ -45,11 +53,17 @@ def _completed(stdout: bytes) -> subprocess.CompletedProcess[bytes]:
 class FakeGit:
     """Stand-in for Git that answers the two commands used by the checker."""
 
+    __slots__ = (
+        "attributes",
+        "error",
+        "files",
+    )
+
     def __init__(self) -> None:
         """Create a fake with no tracked files and no configured attributes."""
-        self.files: list[str] = []
-        self.attributes: dict[str, str] = {}
-        self.error: BaseException | None = None
+        self.files: Final[list[str]] = []
+        self.attributes: Final[dict[str, str]] = {}
+        self.error: Final[BaseException | None] = None
 
     def run(
         self,
