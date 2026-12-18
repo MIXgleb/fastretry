@@ -1,25 +1,10 @@
 """
 Shared background event loop for async callbacks.
 
-A single daemon thread runs one event loop for the whole process, and async
-callbacks of synchronous retried functions are submitted to that loop
-instead of starting a new thread (and a new event loop) per invocation.
-
-The implementation deliberately trades isolation for speed, so it guards
-against the known failure modes of a process-wide loop:
-
-- a :exc:`BaseException` raised by a callback does not kill the loop thread:
-  it is captured and re-raised in the calling thread;
-- a loop that died for any other reason is detected while waiting, and the
-  caller gets :exc:`RuntimeError` instead of blocking forever;
-- after a ``fork()`` the child process starts its own loop;
-- the loop is stopped and finalized on interpreter exit, so async
-  generators, default executors, and pending callbacks are not leaked;
-- re-entrant calls are detectable with :meth:`SharedLoop.is_owner_thread`,
-  so callers fall back to a per-call thread instead of deadlocking.
-
-Note that callbacks are serialized: one slow or blocking callback delays
-every other callback that uses the shared loop in this process.
+One daemon thread runs an event loop for the whole process, and async
+callbacks of synchronous callables are submitted to it. The implementation
+trades isolation for speed, so it guards against the failure modes of a
+process-wide loop.
 """
 
 import asyncio

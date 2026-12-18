@@ -1,21 +1,8 @@
 """
 Runtime introspection of retry runs in progress.
 
-Two views are exposed:
-
-- the state of the retry run active in the current context, through
-  :func:`get_current_stats` and :func:`get_current_run_id`;
-- a process-wide registry of the runs executing right now, through
-  :func:`is_retrying`, :func:`get_stats_for`, :func:`get_stats_by_run_id`
-  and :func:`get_active_runs`.
-
-The context view is per task and per thread and costs a single
-:mod:`contextvars` lookup; it returns the live instance the retry loop
-updates. The registry is shared by the whole process and guarded by a
-lock: every call registers and unregisters itself, and runs may start and
-finish in different threads at the same time. Registry lookups return the
-live instances as well; call :meth:`RetryStats.snapshot` when a detached
-copy is needed.
+State is available both for the run active in the current context and for
+every run executing anywhere in the process.
 """
 
 import contextvars
@@ -50,20 +37,13 @@ if TYPE_CHECKING:
 
 @dc.dataclass(slots=True, frozen=True)
 class _CurrentRun:
-    """
-    Retry run installed in the current context.
-
-    Attributes
-    ----------
-    stats : RetryStats
-        Statistics of the run in progress.
-    run_id : int
-        Registry id of the run, unique within the process.
-
-    """
+    """Retry run installed in the current context."""
 
     stats: "RetryStats"
+    """Statistics of the run in progress."""
+
     run_id: int
+    """Registry id of the run, unique within the process."""
 
 
 _lock: "Final[threading.Lock]" = threading.Lock()
@@ -324,6 +304,15 @@ class RetryContext:
         self._run_id: int = 0  # replaced by __enter__, 0 is never handed out
 
     def __enter__(self) -> "Self":
+        """
+        Register the run and make it the current one in this context.
+
+        Returns
+        -------
+        Self
+            This context manager, with the registry id assigned.
+
+        """
         with _lock:
             self._run_id = next(_run_ids)
             _active_runs[self._run_id] = self._stats
@@ -336,6 +325,7 @@ class RetryContext:
         self,
         *exc_info: object,
     ) -> None:
+        """Drop the run from the registry and restore the previous one."""
         _current_run.set(self._previous)
 
         with _lock:

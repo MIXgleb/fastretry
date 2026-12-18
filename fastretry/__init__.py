@@ -1,4 +1,4 @@
-"""Retry decorator for synchronous and asynchronous functions."""
+"""Retry library for synchronous and asynchronous callables."""
 
 __all__ = (
     "config",

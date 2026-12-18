@@ -15,17 +15,14 @@ start with a UTF-16 byte order mark, the same heuristic Git uses; UTF-16 text
 is converted to UTF-8 by the repairing run. Files that are not valid UTF-8 or
 UTF-16 text are reported, but never rewritten, because their encoding cannot
 be guessed.
-
 """
 
 import argparse
 import codecs
 import os
+import pathlib
 import subprocess
 import sys
-from pathlib import (
-    Path,
-)
 from typing import (
     TYPE_CHECKING,
 )
@@ -120,6 +117,22 @@ class EncodingChecker:
             print(f"cannot inspect the tracked files: {exc}", file=sys.stderr)
             sys.exit(_EXIT_ERROR)
 
+    @property
+    def _expected_eols(self) -> dict[str, str]:
+        paths = self.paths
+        stdin = b"".join(os.fsencode(path) + b"\x00" for path in paths)
+        output = self.__run_git("check-attr", "-z", "--stdin", _GIT_ATTRIBUTES_EOL, stdin=stdin)
+        fields = output.split(b"\x00")
+        return {
+            os.fsdecode(path): _CRLF_EOL if value.decode() == _CRLF_EOL else _LF_EOL
+            for path, value in zip(fields[0::3], fields[2::3], strict=False)
+        }
+
+    @property
+    def _tracked_files(self) -> list[str]:
+        output = self.__run_git("ls-files", "-z")
+        return [os.fsdecode(raw) for raw in output.split(b"\x00") if raw]
+
     def check(self) -> tuple[int, int]:
         """
         Check the tracked files and fix them unless ``--check`` is passed.
@@ -177,7 +190,7 @@ class EncodingChecker:
         path: str,
         expected_eol: str,
     ) -> list[str]:
-        file = Path(path)
+        file = pathlib.Path(path)
 
         if not file.is_file():
             return []
@@ -203,29 +216,13 @@ class EncodingChecker:
         path: str,
         expected_eol: str,
     ) -> None:
-        text, _ = self.__decode(data=Path(path).read_bytes())
+        text, _ = self.__decode(data=pathlib.Path(path).read_bytes())
         normalized = text.replace(_CRLF, _LF).replace(_CR, _LF)
 
         if expected_eol == _CRLF_EOL:
             normalized = normalized.replace(_LF, _CRLF)
 
-        Path(path).write_bytes(data=normalized.encode(_UTF8))
-
-    @property
-    def _expected_eols(self) -> dict[str, str]:
-        paths = self.paths
-        stdin = b"".join(os.fsencode(path) + b"\x00" for path in paths)
-        output = self.__run_git("check-attr", "-z", "--stdin", _GIT_ATTRIBUTES_EOL, stdin=stdin)
-        fields = output.split(b"\x00")
-        return {
-            os.fsdecode(path): _CRLF_EOL if value.decode() == _CRLF_EOL else _LF_EOL
-            for path, value in zip(fields[0::3], fields[2::3], strict=False)
-        }
-
-    @property
-    def _tracked_files(self) -> list[str]:
-        output = self.__run_git("ls-files", "-z")
-        return [os.fsdecode(raw) for raw in output.split(b"\x00") if raw]
+        pathlib.Path(path).write_bytes(data=normalized.encode(_UTF8))
 
     @staticmethod
     def __decode(
@@ -234,10 +231,8 @@ class EncodingChecker:
     ) -> tuple[str, str]:
         if data.startswith(_BOM_UTF8):
             return data.decode("utf-8-sig"), _BOM_UTF8_NAME
-
         if data.startswith(_BOM_UTF16):
             return data.decode(_UTF16), _UTF16
-
         return data.decode(_UTF8), _UTF8
 
     @staticmethod
@@ -261,24 +256,22 @@ class EncodingChecker:
                 problems.append(
                     "mixed line endings, expected CRLF" if crlf else "LF endings, expected CRLF",
                 )
-
             if lone_cr:
                 problems.append("CR endings, expected CRLF")
-
             return problems
-
         if crlf:
             problems.append(
                 "mixed line endings, expected LF" if lone_lf else "CRLF endings, expected LF",
             )
-
         if lone_cr:
             problems.append("CR endings, expected LF")
-
         return problems
 
     @staticmethod
-    def __run_git(*args: str, stdin: bytes = b"") -> bytes:
+    def __run_git(
+        *args: str,
+        stdin: bytes = b"",
+    ) -> bytes:
         return subprocess.run(
             args=[_GIT, *args],
             check=True,
@@ -305,27 +298,21 @@ def main() -> int:
         help="report the files without modifying them",
     )
     args = parser.parse_args()
-
     found, fixed = EncodingChecker(args=args).check()
 
     if args.check:
         if not found:
             print("File encodings are OK")
             return _EXIT_SUCCESS
-
         print(f"{found} file(s) need normalization")
         return _EXIT_FAILURE
-
     if fixed:
         print(f"normalized {fixed} file(s)")
-
     if found > fixed:
         print(f"{found - fixed} file(s) could not be normalized", file=sys.stderr)
         return _EXIT_FAILURE
-
     if not fixed:
         print("File encodings are OK")
-
     return _EXIT_SUCCESS
 
 

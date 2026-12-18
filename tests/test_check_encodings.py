@@ -26,13 +26,14 @@ if TYPE_CHECKING:
         Final,
     )
 
-_SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "check_encodings.py"
+
+_SCRIPT: "Final[Path]" = Path(__file__).resolve().parent.parent / "scripts" / "check_encodings.py"
 """Location of the script under test."""
 
-_CLEAN = b"x = 1\n"
+_CLEAN: "Final[bytes]" = b"x = 1\n"
 """Content of a normalized UTF-8 file with LF line endings."""
 
-_CYRILLIC = "\u043f\u0440\u0438\u0432\u0435\u0442\n"
+_CYRILLIC: "Final[str]" = "\u043f\u0440\u0438\u0432\u0435\u0442\n"
 """Non-ASCII text that must survive the conversion to UTF-8."""
 
 
@@ -51,7 +52,11 @@ def _completed(stdout: bytes) -> subprocess.CompletedProcess[bytes]:
 
 
 class FakeGit:
-    """Stand-in for Git that answers the two commands used by the checker."""
+    """
+    Stand-in for Git that answers the two commands used by the checker.
+
+    Starts with no tracked files and no configured attributes.
+    """
 
     __slots__ = (
         "attributes",
@@ -60,7 +65,6 @@ class FakeGit:
     )
 
     def __init__(self) -> None:
-        """Create a fake with no tracked files and no configured attributes."""
         self.files: Final[list[str]] = []
         self.attributes: Final[dict[str, str]] = {}
         self.error: Final[BaseException | None] = None
@@ -106,24 +110,38 @@ def checker_fixture() -> ModuleType:
 
 
 @pytest.fixture(name="git")
-def git_fixture(checker: ModuleType, mocker: MockerFixture) -> FakeGit:
+def git_fixture(
+    checker: ModuleType,
+    mocker: MockerFixture,
+) -> FakeGit:
     fake = FakeGit()
     mocker.patch.object(checker.subprocess, "run", side_effect=fake.run)
     return fake
 
 
 @pytest.fixture(name="repo")
-def repo_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+def repo_fixture(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Path:
     monkeypatch.chdir(tmp_path)
     return tmp_path
 
 
-def _write(repo: Path, name: str, data: bytes) -> None:
+def _write(
+    repo: Path,
+    name: str,
+    data: bytes,
+) -> None:
     """Write raw bytes to a file of the fixture repository."""
     (repo / name).write_bytes(data)
 
 
-def _check(checker: ModuleType, *, check_only: bool) -> tuple[int, int]:
+def _check(
+    checker: ModuleType,
+    *,
+    check_only: bool,
+) -> tuple[int, int]:
     args = argparse.Namespace(check=check_only)
     return checker.EncodingChecker(args=args).check()
 

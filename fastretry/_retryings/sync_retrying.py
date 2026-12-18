@@ -28,6 +28,9 @@ if TYPE_CHECKING:
     from collections.abc import (
         Callable,
     )
+    from typing import (
+        ClassVar,
+    )
 
     from fastretry._utils.callbacks import (
         CallbackType,
@@ -51,7 +54,10 @@ class SyncRetrying[**P, R](
 
     """
 
-    wrapper_kind = "sync"
+    __slots__ = ()
+
+    wrapper_kind: "ClassVar[str]" = "sync"
+    """Kind of the callables this strategy wraps."""
 
     @override
     def wraps(
@@ -65,7 +71,10 @@ class SyncRetrying[**P, R](
         fname = getattr(func, "__qualname__", "<anonymous>")
 
         @functools.wraps(func)
-        def wrapper(*args: P.args, **kwargs: P.kwargs) -> "R | UnsetType":
+        def wrapper(
+            *args: P.args,
+            **kwargs: P.kwargs,
+        ) -> "R | UnsetType":
             stats = self._stats.for_call(
                 args=args,
                 kwargs=kwargs,

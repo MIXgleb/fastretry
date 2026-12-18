@@ -1,11 +1,6 @@
 """
 Retry decorator for synchronous and asynchronous functions.
 
-Exposes :func:`retry`, which dispatches to
-:class:`~fastretry._retryings.sync_retrying.SyncRetrying` or
-:class:`~fastretry._retryings.async_retrying.AsyncRetrying` depending on whether the
-decorated function is a coroutine function.
-
 ``retry`` can be used in two forms::
 
     @retry
@@ -14,7 +9,6 @@ decorated function is a coroutine function.
 
     @retry(attempts=3, delay=1.0)
     def bar() -> int: ...
-
 """
 
 from typing import (
@@ -79,10 +73,16 @@ class _RetryDecorator(Protocol):
     """
 
     @overload
-    def __call__[**P, R](self, func: "Callable[P, Coro[R]]") -> "Callable[P, CoroType[R]]": ...
+    def __call__[**P, R](
+        self,
+        func: "Callable[P, Coro[R]]",
+    ) -> "Callable[P, CoroType[R]]": ...
 
     @overload
-    def __call__[**P, R](self, func: "Callable[P, R]") -> "Callable[P, R]": ...
+    def __call__[**P, R](
+        self,
+        func: "Callable[P, R]",
+    ) -> "Callable[P, R]": ...
 
 
 class _RetryDecoratorWithDefault[D](Protocol):
@@ -96,10 +96,16 @@ class _RetryDecoratorWithDefault[D](Protocol):
     """
 
     @overload
-    def __call__[**P, R](self, func: "Callable[P, Coro[R]]") -> "Callable[P, CoroType[R | D]]": ...
+    def __call__[**P, R](
+        self,
+        func: "Callable[P, Coro[R]]",
+    ) -> "Callable[P, CoroType[R | D]]": ...
 
     @overload
-    def __call__[**P, R](self, func: "Callable[P, R]") -> "Callable[P, R | D]": ...
+    def __call__[**P, R](
+        self,
+        func: "Callable[P, R]",
+    ) -> "Callable[P, R | D]": ...
 
 
 @overload

@@ -69,17 +69,6 @@ class ExponentialDelay(NamedTuple):
 
     capped at ``max_delay`` when it is set.
 
-    Parameters
-    ----------
-    delay : float
-        Base delay in seconds. Must be positive.
-    backoff_factor : float, ``optional``
-        Multiplier applied on each subsequent attempt, by default 2.0.
-        Values ``<= 1.0`` effectively disable exponential growth.
-    max_delay : float | None, ``optional``
-        Upper bound for the computed delay, by default None (no cap).
-        Must be positive when set.
-
     Notes
     -----
     Values are validated when a retry decorator using this delay is created,
@@ -90,8 +79,13 @@ class ExponentialDelay(NamedTuple):
     """
 
     delay: float
+    """Base delay in seconds. Must be positive."""
+
     backoff_factor: float = 2.0
+    """Multiplier applied on each subsequent attempt."""
+
     max_delay: float | None = None
+    """Upper bound for the computed delay, or ``None`` for no cap."""
 
 
 class DelayCalculator:

@@ -288,12 +288,13 @@ class RetryGroup[R](ABC):
             error=errors[failed],
         )
 
-    @staticmethod
-    def _is_control_flow(exc: BaseException) -> bool:
+    @classmethod
+    def _is_control_flow(
+        cls,
+        exc: BaseException,
+    ) -> bool:
         if isinstance(exc, _CONTROL_FLOW):
             return True
-
         if isinstance(exc, BaseExceptionGroup):
-            return any(RetryGroup._is_control_flow(inner) for inner in exc.exceptions)
-
+            return any(cls._is_control_flow(inner) for inner in exc.exceptions)
         return False

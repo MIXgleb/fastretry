@@ -1,4 +1,4 @@
-"""Public facade for retry callbacks and the stats they receive."""
+"""Public facade for retry callbacks and statistics."""
 
 __all__ = (
     "RetryCallbacks",

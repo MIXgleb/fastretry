@@ -19,7 +19,10 @@ from fastretry._utils.stats import (
 )
 
 
-def _make_stats(attempt: AttemptState, attempts: int = 3) -> RetryStats:
+def _make_stats(
+    attempt: AttemptState,
+    attempts: int = 3,
+) -> RetryStats:
     return RetryStats(
         log=None,
         decorator=DecoratorOptions(

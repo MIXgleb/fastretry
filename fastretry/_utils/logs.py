@@ -71,6 +71,8 @@ class _StderrHandler(logging.StreamHandler[TextIO]):
 
     """
 
+    __slots__ = ()
+
     def __init__(self) -> None:
         super().__init__(stream=sys.stderr)
 
@@ -121,40 +123,28 @@ class LogLevel(IntEnum):
 
 @dc.dataclass(slots=True, frozen=True)
 class LoggerConfig:
-    """
-    Immutable snapshot of logging configuration.
-
-    Attributes
-    ----------
-    level_success : LogLevel
-        Level for success messages, or ``OFF`` to disable.
-    level_retry : LogLevel
-        Level for retry messages, or ``OFF`` to disable.
-    level_failure : LogLevel
-        Level for failure messages, or ``OFF`` to disable.
-    level_sleep : LogLevel
-        Level for sleep messages, or ``OFF`` to disable.
-    traceback_min_level : LogLevel
-        Minimum level at which a traceback is attached to the log
-        record.
-    disable_logging : bool
-        If ``True``, all logging is skipped.
-    install_default_handler : bool
-        If ``True``, the built-in console handler writing to
-        :data:`sys.stderr` is installed on the first record, unless the
-        application configured :mod:`logging`. If ``False``, a
-        :class:`logging.NullHandler` is attached instead, so nothing is
-        emitted until the application configures :mod:`logging`.
-
-    """
+    """Immutable snapshot of logging configuration."""
 
     level_success: "LogLevel"
+    """Level for success messages, or ``OFF`` to disable."""
+
     level_retry: "LogLevel"
+    """Level for retry messages, or ``OFF`` to disable."""
+
     level_failure: "LogLevel"
+    """Level for failure messages, or ``OFF`` to disable."""
+
     level_sleep: "LogLevel"
+    """Level for sleep messages, or ``OFF`` to disable."""
+
     traceback_min_level: "LogLevel"
+    """Lowest level at which a traceback is attached to the log record."""
+
     disable_logging: bool
+    """Whether all logging is skipped."""
+
     install_default_handler: bool
+    """Whether the package installs its own console handler."""
 
 
 class Log:
@@ -187,6 +177,7 @@ class Log:
     )
 
     _installed_handler: "ClassVar[bool]" = False
+    """Whether the process-wide console handler has already been attached."""
 
     def __init__(
         self,
@@ -202,18 +193,33 @@ class Log:
         }
 
     @overload
-    def use(self, log_kind: 'Literal["retry"]') -> '_BoundLog[Literal["retry"]]': ...
+    def use(
+        self,
+        log_kind: 'Literal["retry"]',
+    ) -> '_BoundLog[Literal["retry"]]': ...
 
     @overload
-    def use(self, log_kind: 'Literal["failure"]') -> '_BoundLog[Literal["failure"]]': ...
+    def use(
+        self,
+        log_kind: 'Literal["failure"]',
+    ) -> '_BoundLog[Literal["failure"]]': ...
 
     @overload
-    def use(self, log_kind: 'Literal["sleep"]') -> '_BoundLog[Literal["sleep"]]': ...
+    def use(
+        self,
+        log_kind: 'Literal["sleep"]',
+    ) -> '_BoundLog[Literal["sleep"]]': ...
 
     @overload
-    def use(self, log_kind: 'Literal["success"]') -> '_BoundLog[Literal["success"]]': ...
+    def use(
+        self,
+        log_kind: 'Literal["success"]',
+    ) -> '_BoundLog[Literal["success"]]': ...
 
-    def use(self, log_kind: "_LogKind") -> "_BoundLog[Any]":
+    def use(
+        self,
+        log_kind: "_LogKind",
+    ) -> "_BoundLog[Any]":
         """
         Select a logger kind.
 
@@ -321,16 +327,20 @@ class Log:
 
         if not self._config.install_default_handler:
             _DEFAULT_LOGGER.addHandler(logging.NullHandler())
-            self._install_handler()
+            self.__install_handler()
             return
 
         if _DEFAULT_LOGGER.hasHandlers():
-            self._install_handler()
+            self.__install_handler()
             return
 
         _DEFAULT_LOGGER.addHandler(self.__build_default_handler())
         _DEFAULT_LOGGER.setLevel(logging.DEBUG)
-        self._install_handler()
+        self.__install_handler()
+
+    @classmethod
+    def __install_handler(cls) -> None:
+        cls._installed_handler = True
 
     @staticmethod
     def __build_default_handler() -> logging.Handler:
@@ -343,10 +353,6 @@ class Log:
             )
         )
         return handler
-
-    @classmethod
-    def _install_handler(cls) -> None:
-        cls._installed_handler = True
 
 
 class _BoundLog[LK: "_LogKind"]:

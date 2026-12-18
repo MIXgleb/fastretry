@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     )
     from typing import (
         Any,
+        ClassVar,
         Final,
         Unpack,
     )
@@ -81,7 +82,8 @@ class AsyncRetryGroup[R](RetryGroup[R]):
 
     __slots__ = ("_wrappers",)
 
-    task_kind = "async"
+    task_kind: "ClassVar[str]" = "async"
+    """Kind of the tasks this group accepts."""
 
     @override
     def __init__(

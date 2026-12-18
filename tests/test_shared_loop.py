@@ -90,7 +90,10 @@ def test_run_callback_keeps_loop_alive_after_base_exception(loop: SharedLoop) ->
     assert done == [1]
 
 
-def test_run_callback_waits_for_slow_callback(loop: SharedLoop, mocker: MockerFixture) -> None:
+def test_run_callback_waits_for_slow_callback(
+    loop: SharedLoop,
+    mocker: MockerFixture,
+) -> None:
     mocker.patch.object(shared_loop_module, "_WAIT_SLICE", 0.01)
     done: list[int] = []
 
@@ -103,7 +106,10 @@ def test_run_callback_waits_for_slow_callback(loop: SharedLoop, mocker: MockerFi
     assert done == [1]
 
 
-def test_wait_raises_when_loop_is_unhealthy(loop: SharedLoop, mocker: MockerFixture) -> None:
+def test_wait_raises_when_loop_is_unhealthy(
+    loop: SharedLoop,
+    mocker: MockerFixture,
+) -> None:
     mocker.patch.object(shared_loop_module, "_WAIT_SLICE", 0.01)
     future: concurrent.futures.Future[None] = concurrent.futures.Future()
     idle_loop = asyncio.new_event_loop()
@@ -134,7 +140,10 @@ def test_ensure_loop_starts_new_loop_after_fork(loop: SharedLoop) -> None:
     assert loop._pid == os.getpid()
 
 
-def test_ensure_loop_rechecks_inside_lock(loop: SharedLoop, mocker: MockerFixture) -> None:
+def test_ensure_loop_rechecks_inside_lock(
+    loop: SharedLoop,
+    mocker: MockerFixture,
+) -> None:
     created = loop._ensure_loop()
     mocker.patch.object(SharedLoop, "_is_healthy", side_effect=[False, True])
 
@@ -177,14 +186,20 @@ def test_is_healthy_requires_alive_thread(loop: SharedLoop) -> None:
     assert loop._is_healthy(asyncio_loop) is False
 
 
-def test_is_healthy_requires_running_loop(loop: SharedLoop, mocker: MockerFixture) -> None:
+def test_is_healthy_requires_running_loop(
+    loop: SharedLoop,
+    mocker: MockerFixture,
+) -> None:
     asyncio_loop = loop._ensure_loop()
     mocker.patch.object(asyncio_loop, "is_running", return_value=False)
 
     assert loop._is_healthy(asyncio_loop) is False
 
 
-def test_is_healthy_requires_same_process(loop: SharedLoop, mocker: MockerFixture) -> None:
+def test_is_healthy_requires_same_process(
+    loop: SharedLoop,
+    mocker: MockerFixture,
+) -> None:
     asyncio_loop = loop._ensure_loop()
     mocker.patch.object(shared_loop_module.os, "getpid", return_value=-1)
 

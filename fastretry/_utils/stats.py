@@ -1,4 +1,4 @@
-"""Retry statistics passed to callbacks."""
+"""Retry statistics and options used by the retry loop."""
 
 import dataclasses as dc
 import traceback
@@ -35,171 +35,118 @@ if TYPE_CHECKING:
 
 @dc.dataclass(slots=True, frozen=True)
 class DecoratorOptions:
-    """
-    Options fixed at decorator construction.
-
-    Attributes
-    ----------
-    attempts : int
-        Total number of attempts.
-    return_default_value : object
-        Value returned on failure, or ``UNSET`` if the wrapper re-raises.
-    delay : Delay
-        Delay configuration: fixed seconds, exponential or custom.
-    jitter : JitterStrategy
-        Jitter strategy applied to the computed delay.
-    disable_logging : bool
-        If ``True``, all logging is skipped.
-    disable_warnings : bool
-        If ``True``, warnings are suppressed.
-    re_raise_exception : bool
-        If ``True``, the last exception is re-raised after all attempts.
-    retry_on : type[BaseException] | tuple[type[BaseException], ...]
-        Exception types that trigger a retry.
-    no_retry_on : type[BaseException] | tuple[type[BaseException], ...]
-        Exception types that are never retried, even if they match
-        ``retry_on``. Takes precedence.
-    retry_if : RetryIfType | None
-        Predicate deciding whether an attempt must be retried, called with the
-        returned value and the raised exception, one of them being ``UNSET``.
-    executor : Executor | None
-        Executor used to run sync functions in an async context.
-        Only relevant for :class:`~fastretry._retryings.async_retrying.AsyncRetrying`.
-
-    """
+    """Options fixed at decorator construction."""
 
     attempts: int
+    """Total number of attempts."""
+
     return_default_value: object
+    """Value returned on failure, or ``UNSET`` if the wrapper re-raises."""
+
     delay: "Delay"
+    """Delay configuration: fixed seconds, exponential or custom."""
+
     jitter: "JitterStrategy"
+    """Jitter strategy applied to the computed delay."""
+
     disable_logging: bool
+    """Whether all logging is skipped."""
+
     disable_warnings: bool
+    """Whether warnings are suppressed."""
+
     re_raise_exception: bool
+    """Whether the last exception is re-raised after all attempts."""
+
     retry_on: type[BaseException] | tuple[type[BaseException], ...]
+    """Exception types that trigger a retry."""
+
     no_retry_on: type[BaseException] | tuple[type[BaseException], ...]
+    """Exception types never retried, even if they match ``retry_on``."""
+
     retry_if: "Callable[..., bool] | None"
+    """Predicate deciding whether an attempt must be retried."""
+
     executor: "Executor | None"
+    """Executor used to run sync functions in an async context."""
 
 
 @dc.dataclass(slots=True, frozen=True)
 class GlobalOptions:
-    """
-    Application-wide options resolved from global defaults.
-
-    Attributes
-    ----------
-    jitter_for_exponential : JitterStrategy
-        Default jitter strategy for exponential delay.
-    jitter_for_fixed : JitterStrategy
-        Default jitter strategy for fixed delay.
-    traceback_min_level : LogLevel
-        Minimum level at which a traceback is attached to the log record.
-        Messages below this level are logged without traceback.
-    install_default_handler : bool
-        Whether to install the built-in console handler on the
-        ``"fastretry"`` logger.
-    async_callback_mode : AsyncCallbackMode
-        How async callbacks of synchronous functions are dispatched.
-    unwrap_single_exception : bool
-        If ``True``, a failure with exactly one collected exception
-        re-raises that exception as is instead of wrapping it in an
-        exception group.
-
-    """
+    """Application-wide options resolved from global defaults."""
 
     jitter_for_exponential: "JitterStrategy"
+    """Default jitter strategy for exponential delay."""
+
     jitter_for_fixed: "JitterStrategy"
+    """Default jitter strategy for fixed and custom delay."""
 
     traceback_min_level: "LogLevel"
+    """Lowest level at which a traceback is attached to the log record."""
+
     install_default_handler: bool
+    """Whether to install the built-in console handler on the logger."""
 
     async_callback_mode: "AsyncCallbackMode"
+    """How async callbacks of synchronous functions are dispatched."""
+
     unwrap_single_exception: bool
+    """Whether a single collected exception is raised as is, not in a group."""
 
 
 @dc.dataclass(slots=True, frozen=True, repr=False)
 class CallOptions:
-    """
-    Arguments of the wrapped call.
-
-    Attributes
-    ----------
-    args : tuple[object, ...]
-        Positional arguments of the call.
-    kwargs : Mapping[str, object]
-        Keyword arguments of the call.
-
-    """
+    """Arguments of the wrapped call."""
 
     args: tuple[object, ...] = ()
+    """Positional arguments of the call."""
+
     kwargs: "Mapping[str, object]" = dc.field(default_factory=dict[str, object])
+    """Keyword arguments of the call."""
 
 
 @dc.dataclass(slots=True)
 class AttemptState:
-    """
-    Per-attempt state, updated by the wrapper as attempts progress.
-
-    Attributes
-    ----------
-    fname : str
-        Qualified name of the wrapped function, or ``"<anonymous>"``.
-    retry_index : int
-        1-based index of the current attempt.
-    started_at : float
-        Monotonic timestamp captured at the start of the call.
-    total_elapsed : float
-        Seconds elapsed since ``started_at``: every finished attempt plus
-        every delay between them.
-    attempt_started_at : float
-        Monotonic timestamp captured at the start of the current attempt.
-    attempt_duration : float
-        Seconds the current (the most recently finished) attempt took,
-        excluding callbacks and delays. ``0.0`` until an attempt finishes.
-    attempt_durations : list[float]
-        Durations of all finished attempts, in order. The last item equals
-        :attr:`attempt_duration`.
-    previous_delay : float | None
-        Delay used on the previous attempt, or ``None`` on the first retry.
-        Used by the ``"decorrelated"`` jitter strategy.
-    computed_delay : float | UnsetType
-        Delay computed for the upcoming attempt, or ``UNSET`` when no attempt
-        follows: the outcome was accepted, or the retry was aborted or
-        exhausted.
-    result : object | UnsetType
-        Result of the most recent successful attempt, accepted or rejected by
-        ``retry_if``, or ``UNSET`` if no attempt has succeeded yet.
-    last_exception : BaseException | None
-        Recorded failure of the most recent attempt: the exception raised by
-        the callable, or a
-        :class:`~fastretry.exceptions.RetryIfError` when ``retry_if``
-        asked to repeat the outcome. ``None`` when the most recent attempt
-        returned an accepted result, which is how the wrapper tells an accepted
-        outcome from one that must be retried.
-    exceptions : list[BaseException]
-        All recorded failures, in order: exceptions raised across attempts and
-        ``RetryIfError`` objects describing the outcomes ``retry_if`` asked to
-        repeat. Empty until the first failure.
-    retry_aborted : bool
-        ``True`` when the retry loop was aborted before exhausting all
-        attempts, because the caught exception did not match ``retry_on``,
-        matched ``no_retry_on``, or was rejected by ``retry_if``.
-
-    """
+    """Per-attempt state, updated by the wrapper as attempts progress."""
 
     fname: str = ""
+    """Qualified name of the wrapped function, or ``"<anonymous>"``."""
+
     retry_index: int = 0
+    """1-based index of the current attempt."""
+
     started_at: float = 0.0
+    """Monotonic timestamp captured at the start of the call."""
+
     total_elapsed: float = 0.0
+    """Seconds elapsed since ``started_at``: every finished attempt plus delays."""
+
     attempt_started_at: float = 0.0
+    """Monotonic timestamp captured at the start of the current attempt."""
+
     attempt_duration: float = 0.0
+    """Seconds the most recently finished attempt took, without callbacks."""
+
     attempt_durations: list[float] = dc.field(default_factory=list[float])
+    """Durations of all finished attempts, in order."""
+
     previous_delay: float | None = None
+    """Delay used on the previous attempt, or ``None`` on the first retry."""
+
     computed_delay: "float | UnsetType" = UNSET
+    """Delay computed for the upcoming attempt, or ``UNSET`` when none follows."""
+
     result: "object | UnsetType" = UNSET
+    """Result of the most recent successful attempt, or ``UNSET`` if none yet."""
+
     last_exception: BaseException | None = dc.field(default=None, repr=False)
+    """Recorded failure of the most recent attempt, or ``None`` on acceptance."""
+
     exceptions: list[BaseException] = dc.field(default_factory=list[BaseException], repr=False)
+    """All recorded failures, in order. Empty until the first failure."""
+
     retry_aborted: bool = False
+    """Whether the retry loop was aborted before exhausting all attempts."""
 
     @property
     def exceptions_with_traceback(self) -> tuple[str, ...]:
@@ -264,26 +211,22 @@ class RetryStats:
     before passing the state to another thread, task or storage that
     outlives the call.
 
-    Attributes
-    ----------
-    log : Log
-        Logger bound to the retry configuration.
-    decorator : DecoratorOptions
-        Options fixed at decorator construction.
-    global_options : GlobalOptions
-        Application-wide options.
-    call : CallOptions
-        Arguments of the wrapped call.
-    attempt : AttemptState
-        Per-attempt state.
-
     """
 
     log: "Log"
+    """Logger bound to the retry configuration."""
+
     decorator: "DecoratorOptions"
+    """Options fixed at decorator construction."""
+
     global_options: "GlobalOptions"
+    """Application-wide options."""
+
     call: "CallOptions"
+    """Arguments of the wrapped call."""
+
     attempt: "AttemptState"
+    """Per-attempt state."""
 
     @property
     def log_extra(self) -> "Mapping[str, object]":

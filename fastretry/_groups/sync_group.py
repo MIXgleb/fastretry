@@ -20,6 +20,7 @@ if TYPE_CHECKING:
         Callable,
     )
     from typing import (
+        ClassVar,
         Final,
         Unpack,
     )
@@ -71,7 +72,8 @@ class SyncRetryGroup[R](RetryGroup[R]):
 
     __slots__ = ("_wrappers",)
 
-    task_kind = "sync"
+    task_kind: "ClassVar[str]" = "sync"
+    """Kind of the tasks this group accepts."""
 
     @override
     def __init__(

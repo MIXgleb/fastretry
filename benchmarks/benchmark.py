@@ -1,17 +1,9 @@
 """
-Micro-benchmarks: the per-call cost of fastretry against a plain call.
-
-The script measures the overhead a decorator adds to a successful call, to a
-call that is retried once, and to async callables: both the regular ``retry``
-(the recommended way for coroutine functions) and ``retry_async`` (a coroutine,
-or a sync function run in an executor). When ``tenacity`` and/or ``backoff``
-are installed, they are measured with equivalent settings, so the same script
-produces the comparison table from the documentation.
+Micro-benchmarks of the per-call cost of fastretry.
 
 Run it with the libraries you want to compare::
 
     uv run --with tenacity --with backoff python benchmarks/benchmark.py
-
 """
 
 import asyncio
@@ -126,16 +118,48 @@ async def measure_async(
 
 
 def plain() -> int:
+    """
+    Return a constant, as the undecorated baseline.
+
+    Returns
+    -------
+    int
+        Constant ``1``.
+
+    """
     return 1
 
 
 @retry(attempts=_ATTEMPTS, disable_logging=True)
 def fastretry_success() -> int:
+    """
+    Succeed on the first attempt through a retry decorator.
+
+    Returns
+    -------
+    int
+        Constant ``1``.
+
+    """
     return 1
 
 
 @retry(attempts=2, disable_logging=True)
 def fastretry_one_retry() -> int:
+    """
+    Fail on odd calls, so half of them need a retry.
+
+    Returns
+    -------
+    int
+        Constant ``1``.
+
+    Raises
+    ------
+    ValueError
+        On every odd call, to force a retry.
+
+    """
     _fastretry_calls[0] += 1
 
     if _fastretry_calls[0] % 2:
@@ -146,21 +170,57 @@ def fastretry_one_retry() -> int:
 
 
 async def async_plain() -> int:
+    """
+    Return a constant from a coroutine, as the undecorated baseline.
+
+    Returns
+    -------
+    int
+        Constant ``1``.
+
+    """
     return 1
 
 
 @retry(attempts=_ATTEMPTS, disable_logging=True)
 async def fastretry_coroutine() -> int:
+    """
+    Await a coroutine through ``retry``, the recommended way.
+
+    Returns
+    -------
+    int
+        Constant ``1``.
+
+    """
     return 1
 
 
 @retry_async(attempts=_ATTEMPTS, disable_logging=True)
 async def fastretry_async_coroutine() -> int:
+    """
+    Await a coroutine through ``retry_async``.
+
+    Returns
+    -------
+    int
+        Constant ``1``.
+
+    """
     return 1
 
 
 @retry_async(attempts=_ATTEMPTS, disable_logging=True)
 def fastretry_sync_in_executor() -> int:
+    """
+    Run a plain callable in an executor through ``retry_async``.
+
+    Returns
+    -------
+    int
+        Constant ``1``.
+
+    """
     return 1
 
 

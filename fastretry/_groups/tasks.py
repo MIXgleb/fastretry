@@ -1,4 +1,4 @@
-"""Tasks of a retry group: the accepted forms and how they are prepared."""
+"""Tasks of a retry group."""
 
 import dataclasses as dc
 import functools
@@ -93,47 +93,33 @@ def task[R](
 
 @dc.dataclass(slots=True, frozen=True)
 class TaskCall[R]:
-    """
-    Callable of a group task together with the arguments of every attempt.
-
-    Attributes
-    ----------
-    function : Callable[..., R]
-        Callable to run.
-    args : tuple[object, ...]
-        Positional arguments the callable is invoked with.
-    kwargs : Mapping[str, object]
-        Keyword arguments the callable is invoked with.
-
-    """
+    """Callable of a group task together with the arguments of every attempt."""
 
     function: "Callable[..., R]"
+    """Callable to run."""
+
     args: "tuple[object, ...]" = ()
+    """Positional arguments the callable is invoked with."""
+
     kwargs: "Mapping[str, object]" = dc.field(default_factory=dict)
+    """Keyword arguments the callable is invoked with."""
 
 
 @dc.dataclass(slots=True, frozen=True)
 class PreparedTask[R]:
-    """
-    Task of a retry group, ready to be called.
-
-    Attributes
-    ----------
-    name : str
-        Unique name of the task, used as the key of the group result.
-    function : Callable[..., R]
-        Callable to run.
-    args : tuple[object, ...]
-        Positional arguments the callable is invoked with.
-    kwargs : Mapping[str, object]
-        Keyword arguments the callable is invoked with.
-
-    """
+    """Task of a retry group, ready to be called."""
 
     name: str
+    """Unique name of the task, used as the key of the group result."""
+
     function: "Callable[..., R]"
+    """Callable to run."""
+
     args: "tuple[object, ...]"
+    """Positional arguments the callable is invoked with."""
+
     kwargs: "Mapping[str, object]"
+    """Keyword arguments the callable is invoked with."""
 
 
 class GroupTaskValidator[R]:

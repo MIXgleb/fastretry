@@ -27,6 +27,9 @@ if TYPE_CHECKING:
     from collections.abc import (
         Callable,
     )
+    from typing import (
+        ClassVar,
+    )
 
     from fastretry._compat.aliases import (
         Coro,
@@ -61,7 +64,10 @@ class AsyncRetrying[**P, R](
 
     """
 
-    wrapper_kind = "async"
+    __slots__ = ()
+
+    wrapper_kind: "ClassVar[str]" = "async"
+    """Kind of the callables this strategy wraps."""
 
     @override
     def wraps(
@@ -80,7 +86,10 @@ class AsyncRetrying[**P, R](
         )
 
         @functools.wraps(func)
-        async def async_wrapper(*args: P.args, **kwargs: P.kwargs) -> "R | UnsetType":
+        async def async_wrapper(
+            *args: P.args,
+            **kwargs: P.kwargs,
+        ) -> "R | UnsetType":
             stats = self._stats.for_call(
                 args=args,
                 kwargs=kwargs,

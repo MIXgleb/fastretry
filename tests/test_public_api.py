@@ -1,20 +1,24 @@
 """Tests for the public API surface of the package."""
 
 import importlib
+from typing import (
+    Final,
+)
 
 import pytest
 
 import fastretry
 
-PUBLIC_MODULES = (
+PUBLIC_MODULES: Final[tuple[str, ...]] = (
     "fastretry.callbacks",
     "fastretry.delays",
     "fastretry.groups",
     "fastretry.introspection",
     "fastretry.logging",
 )
+"""Facade modules that expose part of the API next to the root package."""
 
-RE_EXPORTS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+RE_EXPORTS: Final[tuple[tuple[str, str, tuple[str, ...]], ...]] = (
     (
         "fastretry.callbacks",
         "fastretry._utils.callbacks",
@@ -75,6 +79,7 @@ RE_EXPORTS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         ),
     ),
 )
+"""Facade module, implementation module and the names forwarded between them."""
 
 
 def test_root_exports_core_api_only() -> None:

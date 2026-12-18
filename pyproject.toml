@@ -115,12 +115,7 @@ convention = "numpy"
     "implicit-namespace-package",
     "builtin-variable-shadowing",
 ]
-"benchmarks/**.py" = [
-    "implicit-namespace-package",
-    "print",
-    "unused-async",
-    "undocumented-public-function",
-]
+"benchmarks/**.py" = ["implicit-namespace-package", "print", "unused-async"]
 "scripts/**.py" = [
     "implicit-namespace-package",
     "print",

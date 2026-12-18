@@ -49,86 +49,70 @@ class Defaults:
     A fresh instance is created by :attr:`config.context` for every block,
     so writing to a context instance never affects the process-wide one.
 
-    Attributes
-    ----------
-    attempts : int
-        Default number of attempts, 1 by default.
-    delay : Delay
-        Default delay between attempts, 0 by default.
-    disable_logging : bool
-        If ``True``, logging is disabled for every decorator, by default False.
-    disable_warnings : bool
-        If ``True``, warnings are suppressed for every decorator, by default False.
-    on_success : CallbackType | None
-        Default callback invoked after a successful attempt.
-    on_retry : CallbackType | None
-        Default callback invoked after a failed attempt, before sleeping.
-    on_failure : CallbackType | None
-        Default callback invoked after all attempts have failed.
-    retry_on : RetryOnExceptionType
-        Exception types that trigger a retry, ``Exception`` by default.
-    no_retry_on : RetryOnExceptionType
-        Exception types that are never retried, ``()`` by default.
-    retry_if : RetryIfType[object] | None
-        Predicate deciding whether an attempt must be retried, called with the
-        result of a successful attempt and the exception of a failed one;
-        ``None`` by default.
-    jitter_for_exponential : JitterStrategy
-        Jitter strategy used when the delay is an
-        :class:`~fastretry.delays.ExponentialDelay`, ``"none"`` by default.
-    jitter_for_fixed : JitterStrategy
-        Jitter strategy used for a fixed or custom delay, ``"none"`` by default.
-    async_callback_mode : AsyncCallbackMode
-        How async callbacks of synchronous functions are dispatched,
-        ``"thread_per_call"`` by default.
-    unwrap_single_exception : bool
-        If ``True``, a single collected exception is re-raised as is instead
-        of being wrapped in an exception group, by default False.
-    level_success : LogLevel
-        Level for success messages, :attr:`~fastretry.logging.LogLevel.OFF` by default.
-    level_retry : LogLevel
-        Level for retry messages,
-        :attr:`~fastretry.logging.LogLevel.WARNING` by default.
-    level_failure : LogLevel
-        Level for failure messages,
-        :attr:`~fastretry.logging.LogLevel.ERROR` by default.
-    level_sleep : LogLevel
-        Level for sleep messages, :attr:`~fastretry.logging.LogLevel.OFF` by default.
-    traceback_min_level : LogLevel
-        Minimum level at which a traceback is attached to the log record,
-        :attr:`~fastretry.logging.LogLevel.ERROR` by default.
-    install_default_handler : bool
-        Whether to install the built-in console handler on the ``"fastretry"``
-        logger, by default True.
-
     """
 
     # --- retry options (per-decorator, with global defaults) ---
     attempts: int = 1
+    """Default number of attempts."""
+
     delay: "Delay" = 0
+    """Default delay between attempts: seconds, exponential or custom."""
+
     disable_logging: bool = False
+    """Default of the logging switch."""
+
     disable_warnings: bool = False
+    """Default of the warnings switch."""
+
     on_success: "CallbackType | None" = default_on_success
+    """Callback called after an attempt succeeded."""
+
     on_retry: "CallbackType | None" = default_on_retry
+    """Callback called after a failed attempt that will be retried."""
+
     on_failure: "CallbackType | None" = default_on_failure
+    """Callback called after the last attempt failed."""
+
     retry_on: "RetryOnExceptionType" = Exception
+    """Exception types that are retried."""
+
     no_retry_on: "RetryOnExceptionType" = ()
+    """Exception types that are never retried."""
+
     retry_if: "RetryIfType[object] | None" = None
+    """Predicate deciding whether an attempt must be retried."""
 
     # --- global options (application-wide) ---
     jitter_for_exponential: "JitterStrategy" = "none"
+    """Default jitter of an exponential delay."""
+
     jitter_for_fixed: "JitterStrategy" = "none"
+    """Default jitter of a fixed or custom delay."""
+
     async_callback_mode: "AsyncCallbackMode" = "thread_per_call"
+    """How async callbacks of sync functions are dispatched."""
+
     unwrap_single_exception: bool = False
+    """Whether a single collected exception is raised as is, not in a group."""
 
     # --- logging ---
     level_success: "LogLevel" = LogLevel.OFF
+    """Level of the message emitted after a successful attempt."""
+
     level_retry: "LogLevel" = LogLevel.WARNING
+    """Level of the message emitted before a retry."""
+
     level_failure: "LogLevel" = LogLevel.ERROR
+    """Level of the message emitted after the last attempt failed."""
+
     level_sleep: "LogLevel" = LogLevel.OFF
+    """Level of the message emitted before sleeping between attempts."""
 
     traceback_min_level: "LogLevel" = LogLevel.ERROR
+    """Lowest level whose message carries a traceback."""
+
     install_default_handler: bool = True
+    """Whether the package installs its own console handler."""
 
     @final
     def set(

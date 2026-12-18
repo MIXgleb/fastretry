@@ -39,34 +39,37 @@ class RetryGroupResult:
     object can be given to :func:`asyncio.gather`, which keys outcomes by
     themselves while waiting for them.
 
-    Attributes
-    ----------
-    ok : bool
-        ``True`` when every task returned a result. The object is truthy in
-        that case as well, so ``if result:`` reads naturally.
-    results : Mapping[str, object]
-        Values returned by the tasks, keyed by task name. With
-        ``on_error="collect"`` it also holds the exception of every
-        failed task, the way :func:`asyncio.gather` reports outcomes;
-        otherwise it holds only the tasks that succeeded.
-    errors : Mapping[str, BaseException]
-        Exception of every failed task, keyed by task name. When the run was
-        stopped by the first failure, this holds only that failure.
-    failed : str | None
-        Name of the first failed task in declaration order, or ``None`` when
-        every task succeeded.
-    error : BaseException | None
-        Exception raised by the task named in :attr:`failed`, or ``None``
-        when every task succeeded. It is the object the task's retry loop
-        raised, so it is usually an exception group holding every attempt.
-
     """
 
     ok: bool
+    """Whether every task returned a result. ``bool(result)`` mirrors it."""
+
     results: "Mapping[str, object]"
+    """
+    Values returned by the tasks, keyed by task name.
+
+    With ``on_error="collect"`` it also holds the exception of every failed
+    task, the way :func:`asyncio.gather` reports outcomes; otherwise it holds
+    only the tasks that succeeded.
+    """
+
     errors: "Mapping[str, BaseException]"
+    """
+    Exception of every failed task, keyed by task name.
+
+    When the run stopped at the first failure, this holds only that failure.
+    """
+
     failed: str | None
+    """Name of the first failed task in declaration order, or ``None``."""
+
     error: BaseException | None
+    """
+    Exception of the task named in :attr:`failed`, or ``None`` on success.
+
+    It is the object that task's retry loop raised, so it is usually an
+    exception group holding every attempt.
+    """
 
     def __await__(self) -> "Generator[object, None, RetryGroupResult]":
         """
@@ -121,14 +124,10 @@ class PendingGroupResult(RetryGroupResult):
     the object carries no data — ``ok`` is ``False`` and ``results`` is empty —
     because the tasks start only when the run is awaited.
 
-    Attributes
-    ----------
-    coro : Coro[RetryGroupResult]
-        Coroutine that runs the group, started by ``await``.
-
     """
 
     coro: "Coro[RetryGroupResult]"
+    """Coroutine that runs the group, started by ``await``."""
 
     @override
     def __await__(self) -> "Generator[object, None, RetryGroupResult]":

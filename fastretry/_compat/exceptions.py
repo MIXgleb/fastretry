@@ -1,3 +1,5 @@
+"""Custom exceptions raised by the retry machinery."""
+
 from typing import (
     TYPE_CHECKING,
 )
@@ -75,10 +77,30 @@ class RetryIfError(Exception):
 
     @property
     def result(self) -> object | UnsetType:
+        """
+        Result rejected by ``retry_if``.
+
+        Returns
+        -------
+        object | UnsetType
+            The rejected value, or ``UNSET`` when the error describes an
+            exception instead.
+
+        """
         return self._result
 
     @property
     def exception(self) -> BaseException | UnsetType:
+        """
+        Exception that ``retry_if`` asked to retry.
+
+        Returns
+        -------
+        BaseException | UnsetType
+            The accepted exception, or ``UNSET`` when the error describes a
+            rejected result instead.
+
+        """
         return self._exception
 
     @property

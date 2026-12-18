@@ -1,9 +1,8 @@
 """
 Retry lifecycle callbacks.
 
-Defines the callback mapping accepted by retry decorators, its resolved
-counterpart, and the built-in defaults used when no callback is
-provided.
+Defines the callback mapping, its resolved counterpart and the built-in
+defaults.
 """
 
 import dataclasses as dc
@@ -76,20 +75,16 @@ class RetryCallbacks(TypedDict, total=False):
     corresponding built-in default is used. Set a callback explicitly
     to ``None`` to disable it.
 
-    Attributes
-    ----------
-    on_success : CallbackType, ``optional``
-        Called after a successful attempt.
-    on_retry : CallbackType, ``optional``
-        Called after a failed attempt, before sleeping.
-    on_failure : CallbackType, ``optional``
-        Called after all attempts have failed.
-
     """
 
     on_success: "ReadOnly[CallbackType | None]"
+    """Called after a successful attempt."""
+
     on_retry: "ReadOnly[CallbackType | None]"
+    """Called after a failed attempt, before sleeping."""
+
     on_failure: "ReadOnly[CallbackType | None]"
+    """Called after all attempts have failed."""
 
 
 @dc.dataclass(slots=True, frozen=True)
@@ -100,20 +95,16 @@ class ResolvedRetryCallbacks:
     All fields are populated: omitted entries are filled with built-in
     defaults, and explicit ``None`` values are replaced with a no-op.
 
-    Attributes
-    ----------
-    on_success : CallbackType
-        Called after a successful attempt.
-    on_retry : CallbackType
-        Called after a failed attempt, before sleeping.
-    on_failure : CallbackType
-        Called after all attempts have failed.
-
     """
 
     on_success: "CallbackType"
+    """Called after a successful attempt."""
+
     on_retry: "CallbackType"
+    """Called after a failed attempt, before sleeping."""
+
     on_failure: "CallbackType"
+    """Called after all attempts have failed."""
 
 
 def default_on_success(stats: "RetryStats") -> None:

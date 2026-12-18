@@ -133,7 +133,10 @@ def test_unwrap_single_exception_disabled_by_default() -> None:
 
 def test_args_kwargs_forwarded() -> None:
     @retry(attempts=1, delay=0)
-    def fn(a: int, b: int = 2) -> int:
+    def fn(
+        a: int,
+        b: int = 2,
+    ) -> int:
         return a + b
 
     assert fn(a=1, b=3) == 4
@@ -557,7 +560,10 @@ def test_retry_if_retries_rejected_result() -> None:
 def test_retry_if_receives_unset_on_success() -> None:
     seen: list[tuple[object, object]] = []
 
-    def predicate(result: object, exc: object) -> bool:
+    def predicate(
+        result: object,
+        exc: object,
+    ) -> bool:
         seen.append((result, exc))
         return False
 
@@ -575,7 +581,10 @@ def test_retry_if_receives_unset_on_success() -> None:
 def test_retry_if_receives_the_exception_on_failure() -> None:
     seen: list[object] = []
 
-    def predicate(_result: object, exc: object) -> bool:
+    def predicate(
+        _result: object,
+        exc: object,
+    ) -> bool:
         seen.append(exc)
         return False
 

@@ -16,7 +16,6 @@ must not block the event loop.
 
     @retry_async(attempts=3, delay=1.0)
     def bar() -> int: ...
-
 """
 
 from typing import (
@@ -78,10 +77,16 @@ class _RetryAsyncDecorator(Protocol):
     """
 
     @overload
-    def __call__[**P, R](self, func: "Callable[P, Coro[R]]") -> "Callable[P, CoroType[R]]": ...
+    def __call__[**P, R](
+        self,
+        func: "Callable[P, Coro[R]]",
+    ) -> "Callable[P, CoroType[R]]": ...
 
     @overload
-    def __call__[**P, R](self, func: "Callable[P, R]") -> "Callable[P, CoroType[R]]": ...
+    def __call__[**P, R](
+        self,
+        func: "Callable[P, R]",
+    ) -> "Callable[P, CoroType[R]]": ...
 
 
 class _RetryAsyncDecoratorWithDefault[D](Protocol):
@@ -94,10 +99,16 @@ class _RetryAsyncDecoratorWithDefault[D](Protocol):
     """
 
     @overload
-    def __call__[**P, R](self, func: "Callable[P, Coro[R]]") -> "Callable[P, CoroType[R | D]]": ...
+    def __call__[**P, R](
+        self,
+        func: "Callable[P, Coro[R]]",
+    ) -> "Callable[P, CoroType[R | D]]": ...
 
     @overload
-    def __call__[**P, R](self, func: "Callable[P, R]") -> "Callable[P, CoroType[R | D]]": ...
+    def __call__[**P, R](
+        self,
+        func: "Callable[P, R]",
+    ) -> "Callable[P, CoroType[R | D]]": ...
 
 
 @overload

@@ -1,14 +1,8 @@
 """
 Validation of the options accepted by the public API.
 
-The decorators take their options through ``**kwargs``, so an unknown or
-misplaced name would otherwise surface as a :exc:`TypeError` raised by an
-internal class. This module rejects such names up front and points at the
-right place to configure them.
-
-Values are validated separately, when a decorator is applied to a callable:
-:class:`OptionsValidator` checks the global defaults and the resolved
-decorator options, and replaces recoverable mistakes with their fallbacks.
+Names and values are rejected up front, before they reach an internal class,
+and the message points at the right place to configure them.
 """
 
 import dataclasses as dc

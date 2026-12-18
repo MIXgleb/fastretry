@@ -130,7 +130,10 @@ def test_record_levels(
     assert mock_log.call_args.args[0] == expected_level
 
 
-def test_record_passes_args(log: Log, mocker: MockerFixture) -> None:
+def test_record_passes_args(
+    log: Log,
+    mocker: MockerFixture,
+) -> None:
     mock_log = mocker.patch.object(_DEFAULT_LOGGER, "log")
     log.record(log_kind="retry", message="m %s", args=("a",))
     args, _ = mock_log.call_args
@@ -138,7 +141,10 @@ def test_record_passes_args(log: Log, mocker: MockerFixture) -> None:
     assert args[2] == "a"
 
 
-def test_record_failure_with_exc(log: Log, mocker: MockerFixture) -> None:
+def test_record_failure_with_exc(
+    log: Log,
+    mocker: MockerFixture,
+) -> None:
     mock_log = mocker.patch.object(_DEFAULT_LOGGER, "log")
     exc = ValueError("test")
     result = log.record(
@@ -169,14 +175,20 @@ def test_record_below_traceback_level(mocker: MockerFixture) -> None:
     assert "exc_info" not in kwargs
 
 
-def test_record_with_extra(log: Log, mocker: MockerFixture) -> None:
+def test_record_with_extra(
+    log: Log,
+    mocker: MockerFixture,
+) -> None:
     mock_log = mocker.patch.object(_DEFAULT_LOGGER, "log")
     log.record(log_kind="retry", message="m", args=(), extra={"key": "val"})
     _, kwargs = mock_log.call_args
     assert kwargs["extra"] == {"key": "val"}
 
 
-def test_record_without_extra(log: Log, mocker: MockerFixture) -> None:
+def test_record_without_extra(
+    log: Log,
+    mocker: MockerFixture,
+) -> None:
     mock_log = mocker.patch.object(_DEFAULT_LOGGER, "log")
     log.record(log_kind="retry", message="m", args=())
     _, kwargs = mock_log.call_args
@@ -204,7 +216,10 @@ def test_use_returns_bound(log: Log) -> None:
     assert bound is log.use("retry")
 
 
-def test_bound_call(log: Log, mocker: MockerFixture) -> None:
+def test_bound_call(
+    log: Log,
+    mocker: MockerFixture,
+) -> None:
     mock_log = mocker.patch.object(_DEFAULT_LOGGER, "log")
     bound = log.use("retry")
     result = bound("m %s", "a")
@@ -212,7 +227,10 @@ def test_bound_call(log: Log, mocker: MockerFixture) -> None:
     mock_log.assert_called_once()
 
 
-def test_bound_failure_with_exc(log: Log, mocker: MockerFixture) -> None:
+def test_bound_failure_with_exc(
+    log: Log,
+    mocker: MockerFixture,
+) -> None:
     mock_log = mocker.patch.object(_DEFAULT_LOGGER, "log")
     exc = ValueError()
     log.use("failure")("m", last_exception=exc)

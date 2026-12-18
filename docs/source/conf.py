@@ -15,9 +15,7 @@ if TYPE_CHECKING:
         Final,
     )
 
-    from sphinx.application import (
-        Sphinx,
-    )
+    import sphinx.application
 
 
 # -- Path setup --------------------------------------------------------------
@@ -28,16 +26,30 @@ sys.path.insert(0, str(_ROOT))
 
 
 def _get_project_meta() -> dict[str, object]:
+    """
+    Read the project metadata from ``pyproject.toml``.
+
+    Returns
+    -------
+    dict[str, object]
+        Contents of the ``[project]`` table.
+
+    """
     with (_ROOT / "pyproject.toml").open(mode="rb") as pyproject:
         return cast("dict[str, object]", tomllib.load(pyproject)["project"])
 
 
 # -- Project information -----------------------------------------------------
 project_meta = _get_project_meta()
+"""[project] table of ``pyproject.toml``: the source of the name and version."""
 project = str(project_meta["name"])
+"""Project name shown in the sidebar and the page titles."""
 copyright = "2026, Gleb Mikhalev"
+"""Copyright notice shown in the HTML footer."""
 author = "Gleb Mikhalev"
+"""Author of the project, also used in the HTML meta tags."""
 release = str(project_meta["version"])
+"""Released version, read from ``pyproject.toml`` so the docs never drift."""
 
 # -- General configuration ---------------------------------------------------
 extensions = [
@@ -49,17 +61,25 @@ extensions = [
     "sphinx_copybutton",
     "myst_parser",
 ]
+"""Sphinx extensions: autodoc, Napoleon, intersphinx, viewcode, MyST and helpers."""
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
 }
+"""Intersphinx targets, so references to the standard library resolve to its docs."""
 
 templates_path = ["_templates"]
+"""Directory with template overrides."""
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
+"""Supported source formats: reStructuredText and Markdown (MyST)."""
 master_doc = "index"
+"""Root document of the build."""
 language = "en"
+"""Documentation language."""
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+"""Files and directories that never end up in the build output."""
 add_module_names = False
+"""Hide module prefixes in API titles: ``retry`` instead of ``fastretry.retry``."""
 
 # -- autodoc -----------------------------------------------------------------
 autodoc_default_options: dict[str, object] = {
@@ -69,27 +89,38 @@ autodoc_default_options: dict[str, object] = {
     "member-order": "bysource",
     "exclude-members": "__dict__,__weakref__",
 }
+"""What autodoc includes: every member, in source order, with inheritance."""
 autodoc_typehints = "description"
+"""Render type hints in the description instead of the signature."""
 autodoc_typehints_description_target = "documented"
+"""Only render hints that the docstring describes, so nothing is duplicated."""
 
 # -- napoleon ----------------------------------------------------------------
 napoleon_numpy_docstring = True
+"""Parse NumPy-style docstrings in addition to Google-style ones."""
 napoleon_use_param = True
+"""Render ``:param:`` fields as separate definition-list entries."""
 napoleon_use_rtype = True
+"""Render ``:rtype:`` as its own field, not inline with the description."""
 
 # -- MyST --------------------------------------------------------------------
 myst_enable_extensions = [
     "colon_fence",
     "deflist",
 ]
+"""MyST extensions enabled in Markdown sources."""
 
 # -- Options for HTML output -------------------------------------------------
 html_theme = "furo"
+"""HTML theme."""
 html_static_path = ["_static"]
+"""Static assets directory, such as custom CSS."""
 html_title = "fastretry"
+"""Title shown in the sidebar and the browser tab."""
 
 # -- Link checking -----------------------------------------------------------
 nitpicky = True
+"""Fail on unresolvable cross-references, so a broken link cannot reach the site."""
 nitpick_ignore = [
     ("py:meth", "asyncio.AbstractEventLoop.run_in_executor"),
     ("py:type", "fastretry._utils.callbacks.CallbackType"),
@@ -114,9 +145,10 @@ nitpick_ignore = [
     ("py:class", "AttemptState"),
     ("py:class", "RetryGroup"),
 ]
+"""Unresolvable targets: private classes and names without a module path."""
 
 
-def setup(_: "Sphinx") -> None:
+def setup(_: "sphinx.application.Sphinx") -> None:
     """Register the documentation build hooks."""
     exclude_warnings = (
         "duplicate object description of fastretry.callbacks.RetryCallbacks.on_success",

@@ -1,5 +1,5 @@
 """
-Retry group: run several callables, each of them with its own retries.
+Retry group: several callables, each of them retried on its own.
 
 Exposes :func:`retry_group`, which collects callables into a group where every
 task carries the same retry options, so a group behaves like several

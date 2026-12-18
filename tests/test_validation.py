@@ -5,6 +5,7 @@ from concurrent.futures import (
     ThreadPoolExecutor,
 )
 from typing import (
+    Final,
     get_args,
 )
 
@@ -170,7 +171,10 @@ async def test_retry_async_accepts_executor() -> None:
         ("foo", r"^retry_async\(\) got an unexpected keyword argument 'foo'$"),
     ],
 )
-def test_retry_async_rejects_unknown_option(option: str, match: str) -> None:
+def test_retry_async_rejects_unknown_option(
+    option: str,
+    match: str,
+) -> None:
     with pytest.raises(TypeError, match=match):
         retry_async(**{option: 1})
 
@@ -219,10 +223,7 @@ def test_async_callback_modes_match_literal() -> None:
     assert frozenset(get_args(AsyncCallbackMode.__value__)) == ASYNC_CALLBACK_MODES
 
 
-#: Invalid value for every field of
-#: :class:`~fastretry._configs.defaults.Defaults`, with the error it must
-#: produce when a decorator is created.
-INVALID_DEFAULTS = (
+INVALID_DEFAULTS: Final[tuple[tuple[str, str, object, type[BaseException], str], ...]] = (
     ("retry", "attempts", "3", TypeError, "attempts must be an int, got str"),
     ("retry", "delay", "1", TypeError, "delay must be a number of seconds"),
     ("retry", "disable_logging", 1, TypeError, "disable_logging must be a bool"),
@@ -244,6 +245,7 @@ INVALID_DEFAULTS = (
     ("logging", "traceback_min_level", None, TypeError, "traceback_min_level must be a"),
     ("logging", "install_default_handler", "yes", TypeError, "must be a bool, got str"),
 )
+"""Invalid value for every field of ``Defaults``, with the error it must raise."""
 
 
 def test_every_default_is_validated() -> None:

@@ -20,6 +20,7 @@ from fastretry._compat.sentinels import (
     UnsetType,
 )
 from fastretry._configs.defaults import (
+    Defaults,
     get_defaults,
 )
 from fastretry._utils.callbacks import (
@@ -88,7 +89,63 @@ class BaseRetrying[
     Wrapped: "Callable[..., object]",
     Wrapper: "Callable[..., object | UnsetType]",
 ](ABC):
-    """Base class for retry strategy implementations."""
+    """
+    Base class for retry strategy implementations.
+
+    Parameters
+    ----------
+    attempts : int, ``optional``
+        Number of attempts. Values below 1 are replaced with 1 and
+        reported with a :exc:`UserWarning`.
+    return_default_value : Any, ``optional``
+        Default value returned if the function fails after all attempts,
+    delay : Delay, ``optional``
+        Delay between attempts in seconds. May be a plain ``float`` for a
+        fixed delay, an :class:`~fastretry.delays.ExponentialDelay` for
+        exponential backoff, or a :data:`~fastretry.delays.WaitCallable`
+        computing the delay for an attempt. A negative fixed delay is
+        replaced with 0 and reported with a :exc:`UserWarning`; invalid
+        :class:`~fastretry.delays.ExponentialDelay` parameters raise
+        :exc:`ValueError`.
+    jitter : JitterStrategy, ``optional``
+        Jitter strategy overriding the default for the given delay type.
+        When omitted, ``jitter_for_exponential`` or ``jitter_for_fixed``
+        from the global defaults is used.
+    disable_logging : bool, ``optional``
+        Disable all logging
+    disable_warnings : bool, ``optional``
+        Disable all warnings
+    callbacks : RetryCallbacks | None, ``optional``
+        Callbacks invoked during retry processing. When omitted, defaults
+        callbacks are used. Pass ``None`` to disable every callback at once.
+        Individual callbacks may also be set to ``None`` to disable them.
+    retry_on : type[BaseException] | tuple[type[BaseException], ...], ``optional``
+        Exception types that trigger a retry. When omitted, the global
+        default is used (``Exception``).
+    no_retry_on : type[BaseException] | tuple[type[BaseException], ...], ``optional``
+        Exception types that are never retried, even if they match
+        ``retry_on``. Takes precedence. When omitted, the global default
+        is used (``()``).
+    retry_if : Callable[[R | UnsetType, BaseException | UnsetType], bool] | None, ``optional``
+        Predicate deciding whether an attempt must be retried, called with
+        the outcome of the attempt: ``retry_if(result, UNSET)`` after a
+        successful call and ``retry_if(UNSET, exc)`` after a failed one.
+        Return ``True`` to retry. When omitted, the global default is used
+        (``None``: no predicate).
+    executor : Executor | UnsetType, ``optional``
+        Executor used to run sync functions in an async context.
+        Only relevant for :class:`~fastretry._retryings.async_retrying.AsyncRetrying`.
+
+    Notes
+    -----
+    Options are validated during initialization. An option of the wrong
+    type — raises :exc:`TypeError`. An unknown name, strategy parameter
+    — raises :exc:`ValueError`.
+
+    The defaults resolved into the decorator are validated at the same
+    moment.
+
+    """
 
     __slots__ = (
         "_async_callback_mode",
@@ -153,65 +210,8 @@ class BaseRetrying[
         retry_if: "RetryIfType[R] | UnsetType | None" = UNSET,
         executor: "Executor | UnsetType" = UNSET,
     ) -> None:
-        """
-        Initialize the retry decorator.
-
-        Parameters
-        ----------
-        attempts : int, ``optional``
-            Number of attempts. Values below 1 are replaced with 1 and
-            reported with a :exc:`UserWarning`.
-        return_default_value : Any, ``optional``
-            Default value returned if the function fails after all attempts,
-        delay : Delay, ``optional``
-            Delay between attempts in seconds. May be a plain ``float`` for a
-            fixed delay, an :class:`~fastretry.delays.ExponentialDelay` for
-            exponential backoff, or a :data:`~fastretry.delays.WaitCallable`
-            computing the delay for an attempt. A negative fixed delay is
-            replaced with 0 and reported with a :exc:`UserWarning`; invalid
-            :class:`~fastretry.delays.ExponentialDelay` parameters raise
-            :exc:`ValueError`.
-        jitter : JitterStrategy, ``optional``
-            Jitter strategy overriding the default for the given delay type.
-            When omitted, ``jitter_for_exponential`` or ``jitter_for_fixed``
-            from the global defaults is used.
-        disable_logging : bool, ``optional``
-            Disable all logging
-        disable_warnings : bool, ``optional``
-            Disable all warnings
-        callbacks : RetryCallbacks | None, ``optional``
-            Callbacks invoked during retry processing. When omitted, defaults
-            callbacks are used. Pass ``None`` to disable every callback at once.
-            Individual callbacks may also be set to ``None`` to disable them.
-        retry_on : type[BaseException] | tuple[type[BaseException], ...], ``optional``
-            Exception types that trigger a retry. When omitted, the global
-            default is used (``Exception``).
-        no_retry_on : type[BaseException] | tuple[type[BaseException], ...], ``optional``
-            Exception types that are never retried, even if they match
-            ``retry_on``. Takes precedence. When omitted, the global default
-            is used (``()``).
-        retry_if : Callable[[R | UnsetType, BaseException | UnsetType], bool] | None, ``optional``
-            Predicate deciding whether an attempt must be retried, called with
-            the outcome of the attempt: ``retry_if(result, UNSET)`` after a
-            successful call and ``retry_if(UNSET, exc)`` after a failed one.
-            Return ``True`` to retry. When omitted, the global default is used
-            (``None``: no predicate).
-        executor : Executor | UnsetType, ``optional``
-            Executor used to run sync functions in an async context.
-            Only relevant for :class:`~fastretry._retryings.async_retrying.AsyncRetrying`.
-
-        Notes
-        -----
-        Options are validated during initialization. An option of the wrong
-        type — raises :exc:`TypeError`. An unknown name, strategy parameter
-        — raises :exc:`ValueError`.
-
-        The defaults resolved into the decorator are validated at the same
-        moment.
-
-        """
         # --- effective defaults ---
-        self._effective_defaults: Final = get_defaults()
+        self._effective_defaults: Final[Defaults] = get_defaults()
 
         # --- per-decorator options resolved from the arguments and the defaults ---
         attempts_value: int = self.__resolve(

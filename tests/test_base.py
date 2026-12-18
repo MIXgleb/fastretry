@@ -1,7 +1,7 @@
 """Tests for BaseRetrying internals."""
 
 from typing import (
-    NoReturn,
+    TYPE_CHECKING,
 )
 from unittest.mock import (
     MagicMock,
@@ -39,6 +39,14 @@ from fastretry._utils.logs import (
 from fastretry._utils.stats import (
     RetryStats,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Callable,
+    )
+    from typing import (
+        NoReturn,
+    )
 
 
 def test_init_subclass_requires_wrapper_kind() -> None:
@@ -133,7 +141,10 @@ def test_delay_is_read_only() -> None:
         (ExponentialDelay(delay=10, max_delay=5), "must be >= base delay"),
     ],
 )
-def test_validate_exponential_delay(delay: ExponentialDelay, match: str) -> None:
+def test_validate_exponential_delay(
+    delay: ExponentialDelay,
+    match: str,
+) -> None:
     with pytest.raises(ValueError, match=match):
         SyncRetrying(delay=delay)
 
@@ -185,7 +196,7 @@ def test_prepare_retry_aborted_no_retry_on() -> None:
     captured = []
 
     @retry(attempts=3, delay=0, no_retry_on=ValueError, callbacks={"on_failure": captured.append})
-    def fn() -> NoReturn:
+    def fn() -> "NoReturn":
         raise ValueError
 
     with pytest.RaisesGroup(ValueError):
@@ -198,7 +209,7 @@ def test_prepare_retry_aborted_not_in_retry_on() -> None:
     captured = []
 
     @retry(attempts=3, delay=0, retry_on=ValueError, callbacks={"on_failure": captured.append})
-    def fn() -> NoReturn:
+    def fn() -> "NoReturn":
         raise TypeError
 
     with pytest.RaisesGroup(TypeError):
@@ -211,7 +222,7 @@ def test_prepare_retry_exhausted() -> None:
     captured = []
 
     @retry(attempts=2, delay=0, callbacks={"on_failure": captured.append})
-    def fn() -> NoReturn:
+    def fn() -> "NoReturn":
         raise ValueError
 
     with pytest.RaisesGroup(ValueError, ValueError):
@@ -231,16 +242,33 @@ def test_abstract_wrap_raises() -> None:
     class _Concrete(BaseRetrying):
         wrapper_kind = "test"
 
-        def wraps(self, func):  # ruff: ignore[missing-return-annotation-for-private-function, unannotated-parameter, unused-self]
+        def wraps(  # ruff: ignore[unused-self]
+            self,
+            func: object,
+        ) -> object:
             return func
 
-        def _sleep(self, *, stats) -> None:  # ruff: ignore[unannotated-parameter, unused-self, unused-method-parameter]
+        def _sleep(  # ruff: ignore[unused-self]
+            self,
+            *,
+            stats: object,  # ruff: ignore[unused-method-parameter]
+        ) -> None:
             return None
 
-        def _call_callback(self, *, callback, stats):  # ruff: ignore[missing-return-annotation-for-private-function, unannotated-parameter, unused-self]
+        def _call_callback(  # ruff: ignore[unused-self]
+            self,
+            *,
+            callback: "Callable[..., object]",
+            stats: object,
+        ) -> object:
             return callback(stats)
 
-        def _safe_call_callback(self, *, callback, stats):  # ruff: ignore[missing-return-annotation-for-private-function, unannotated-parameter, unused-self]
+        def _safe_call_callback(  # ruff: ignore[unused-self]
+            self,
+            *,
+            callback: "Callable[..., object]",
+            stats: object,
+        ) -> object:
             return callback(stats)
 
     assert _Concrete().wraps(lambda: None)() is None

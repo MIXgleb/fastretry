@@ -140,7 +140,10 @@ def test_incorrect_jitter() -> None:
 
 
 def test_custom_wait_callable_no_jitter() -> None:
-    def wait(retry_index: int, _previous_delay: float | None) -> float:
+    def wait(
+        retry_index: int,
+        _previous_delay: float | None,
+    ) -> float:
         return 0.5 * retry_index
 
     calc = DelayCalculator(delay=wait, jitter="none")
@@ -152,7 +155,10 @@ def test_custom_wait_callable_no_jitter() -> None:
 def test_custom_wait_callable_receives_arguments() -> None:
     calls: list[tuple[int, float | None]] = []
 
-    def wait(retry_index: int, previous_delay: float | None) -> float:
+    def wait(
+        retry_index: int,
+        previous_delay: float | None,
+    ) -> float:
         calls.append((retry_index, previous_delay))
         return 1.0
 
@@ -219,7 +225,10 @@ def test_custom_wait_callable_drives_retries() -> None:
     calls: list[tuple[int, float | None]] = []
     computed: list[float] = []
 
-    def wait(retry_index: int, previous_delay: float | None) -> float:
+    def wait(
+        retry_index: int,
+        previous_delay: float | None,
+    ) -> float:
         calls.append((retry_index, previous_delay))
         return 0.0
 

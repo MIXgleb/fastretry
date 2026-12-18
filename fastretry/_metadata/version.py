@@ -1,8 +1,6 @@
 """Lazily resolved package version."""
 
-from functools import (
-    cache,
-)
+import functools
 from typing import (
     TYPE_CHECKING,
 )
@@ -20,7 +18,7 @@ _FALLBACK_VERSION: "Final[str]" = "0.0.0"
 """Version reported when the package metadata is not available."""
 
 
-@cache
+@functools.cache
 def _resolve_version() -> str:
     """
     Read the version from the installed package metadata.
@@ -36,7 +34,9 @@ def _resolve_version() -> str:
         used from a source tree without being installed.
 
     """
-    from importlib import metadata  # ruff: ignore[import-outside-top-level]
+    from importlib import (  # ruff: ignore[import-outside-top-level]
+        metadata,
+    )
 
     try:
         return metadata.version(_PACKAGE_NAME)
@@ -45,6 +45,20 @@ def _resolve_version() -> str:
 
 
 def __getattr__(name: str) -> str:
+    """
+    Resolve ``fastretry.__version__`` lazily (PEP 562).
+
+    Returns
+    -------
+    str
+        Installed version, or a fallback when the metadata is missing.
+
+    Raises
+    ------
+    AttributeError
+        For any other attribute of the module.
+
+    """
     if name == "__version__":
         return _resolve_version()
 

@@ -1,4 +1,4 @@
-"""Sentinel type and value for "no value provided"."""
+"""Sentinel type and value standing for an omitted argument."""
 
 from typing import (
     TYPE_CHECKING,
@@ -26,6 +26,15 @@ class UnsetType:
 
     @override
     def __repr__(self) -> "Literal['<unset>']":
+        """
+        Render the sentinel for humans.
+
+        Returns
+        -------
+        Literal['<unset>']
+            Constant ``"<unset>"``.
+
+        """
         return "<unset>"
 
 

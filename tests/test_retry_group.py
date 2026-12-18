@@ -58,7 +58,10 @@ def ok_two() -> str:
     return "two"
 
 
-def with_args(value: str = "x", times: int = 1) -> str:
+def with_args(
+    value: str = "x",
+    times: int = 1,
+) -> str:
     return value * times
 
 
@@ -88,7 +91,10 @@ async def async_never_called() -> str:
     raise AssertionError(msg)
 
 
-async def async_with_args(value: str = "x", times: int = 1) -> str:
+async def async_with_args(
+    value: str = "x",
+    times: int = 1,
+) -> str:
     return value * times
 
 
@@ -129,7 +135,10 @@ def test_group_properties() -> None:
 def test_task_receives_its_arguments_on_every_attempt() -> None:
     calls: list[str] = []
 
-    def flaky(value: str, times: int) -> str:
+    def flaky(
+        value: str,
+        times: int,
+    ) -> str:
         calls.append(value)
 
         if len(calls) < 3:
@@ -502,7 +511,11 @@ def test_task_call_mixes_with_tuples_and_callables() -> None:
 def test_task_call_repeats_its_arguments_on_every_attempt() -> None:
     calls: list[str] = []
 
-    def flaky(value: str, *, suffix: str) -> str:
+    def flaky(
+        value: str,
+        *,
+        suffix: str,
+    ) -> str:
         calls.append(value)
 
         if len(calls) < 3:

@@ -245,28 +245,21 @@ class _ContextNamespace:
 
 
 class _ConfigNamespace:
-    """
-    Top-level configuration namespace.
-
-    Attributes
-    ----------
-    retry : _RetryNamespace
-        Callable namespace for default retry options.
-    logging : _LoggingNamespace
-        Callable namespace for logging configuration.
-    reset : _ResetNamespace
-        Callable namespace for resetting all defaults.
-    context : _ContextNamespace
-        Callable namespace for per-context default overrides.
-
-    """
+    """Top-level configuration namespace."""
 
     __slots__ = ()
 
     retry = _RetryNamespace()
+    """Callable namespace for default retry options."""
+
     logging = _LoggingNamespace()
+    """Callable namespace for logging configuration."""
+
     reset = _ResetNamespace()
+    """Callable namespace for resetting all defaults."""
+
     context = _ContextNamespace()
+    """Callable namespace for per-context default overrides."""
 
 
 config: "Final[_ConfigNamespace]" = _ConfigNamespace()
